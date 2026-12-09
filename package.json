@@ -1,5 +1,5 @@
 {
-  "name": "homieskin-mkt-dashboard",
+  "name": "phong-mkt",
   "version": "1.0.0",
   "private": true,
   "description": "Dashboard theo dõi tiến độ công việc, workflow và KPI cho team Marketing HomieSkin, đồng bộ Google Sheet qua Google Apps Script.",
