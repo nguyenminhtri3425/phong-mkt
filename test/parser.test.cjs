@@ -151,6 +151,66 @@ test('tạo tháng, xóa task, KPI', () => {
   assert.equal(s.kpi['2026-12'].X, 10);
 });
 
+test('nhận diện thương hiệu (Tân Phú Sơn, Radieux, Dr Lab, Synergie)', () => {
+  assert.equal(O.detectBrand('Video quy trình nuôi cá tra TPS'), 'tps');
+  assert.equal(O.detectBrand('Thiết kế Logo Phú Sơn'), 'tps');
+  assert.equal(O.detectBrand('Quỹ cá nhân'), 'chung', '“cá nhân” không phải cá');
+  assert.equal(O.detectBrand('Video Quy Trình RadiXO'), 'radieux');
+  assert.equal(O.detectBrand('Quay video Melaless'), 'radieux');
+  assert.equal(O.detectBrand('SRM DR+LAB'), 'drlab');
+  assert.equal(O.detectBrand('In cuốn A4 AYA PEEL'), 'drlab');
+  assert.equal(O.detectBrand('Catalogue Synergie'), 'synergie');
+  assert.equal(O.detectBrand('Tìm mẫu quà Tết'), 'chung');
+});
+
+test('loại công việc và chuẩn hóa hạng mục (ổn định khi chạy lại)', () => {
+  const cases = [
+    [{ c: 'LIVETREAM', t: 'Live khung giờ vàng' }, 'live', 'Livestream'],
+    [{ c: 'SHOPPE', t: 'Cập nhật giá' }, 'san', 'Shopee'],
+    [{ c: 'Website + sàn TMĐT', t: 'Viết bài SEO' }, 'seo', 'Website + sàn TMĐT'],
+    [{ c: 'SOCIAL', t: 'Thiết kế bài đăng facebook' }, 'social', 'Social'],
+    [{ c: 'VIDEO', t: 'SRM DR+LAB' }, 'video', 'Video'],
+    [{ c: 'KOL/KOC', t: 'Liên hệ KOL' }, 'san', 'KOL/KOC'],
+    [{ c: 'Event', t: 'Workshop Online 15/04' }, 'event', 'Sự kiện']
+  ];
+  for (const [raw, type, cat] of cases) {
+    const a = O.normTask(Object.assign({ p: 'X' }, raw));
+    assert.equal(O.workType(a), type, raw.t);
+    assert.equal(a.c, cat, raw.c);
+    const b = O.normTask(JSON.parse(JSON.stringify(a)));
+    assert.equal(b.c, a.c, 'idempotent ' + raw.c);
+  }
+  const t = O.normTask({ p: 'X', c: 'TÂN PHÚ SƠN', t: 'Chụp sản phẩm' });
+  assert.equal(t.b, 'tps'); assert.equal(t.c, 'Chụp ảnh');
+});
+
+test('tab KPI Năm: bảng phụ theo từng người, cột lệch, dòng Total', () => {
+  const g = [
+    ['Nhân viên', 'Danh mục', 'Chi tiết', 'SL', 'Phân loại', 'Số lượng 2025', 'Hiện tại', '% đã đạt được', 'KPI 2026', 'Chi phí sử dụng'],
+    ['Sỹ Hoàng', 'Video', 'A', '1', 'Homieskin', '3', '0', '0%', '15'],
+    ['', '', '', '', 'Thiết bị', '1', '1', '100%', '1', '12.000.000'],
+    ['', '', '', '', 'Total', '4', '1', '', '16'],
+    [],
+    ['Nhân viên', 'Danh mục', 'KPI 2026', 'Hạng mục', 'Phân loại', 'Số lượng 2025', 'Hiện tại', '%', 'KPI 2026'],
+    ['', '', 'Ngọc Ngân', 'Website', 'Viết bài chuẩn seo', '20', '10', '8%', '120'],
+    ['Ngọc Ngân', 'SOCIAL', '', '', '', '', '', '', ''],
+    ['', '', '', '', 'Seeding', '30', '', '0%', '80']
+  ];
+  const k = P.parseKpiYear(g);
+  assert.equal(k.length, 2);
+  assert.equal(k[0].person, 'Sỹ Hoàng'); assert.equal(k[0].rows.length, 2); assert.equal(k[0].total.kpi, 16); assert.equal(k[0].total.cost, 12000000);
+  assert.equal(k[1].person, 'Ngọc Ngân'); assert.equal(k[1].rows[0].grp, 'Website'); assert.equal(k[1].rows[1].label, 'Seeding'); assert.equal(k[1].total.kpi, 200);
+});
+
+test('tab Hoa hồng: tháng/ngày/khách gộp ô được mang xuống, tiền dạng 2.100.000 đ', () => {
+  const g = [[], ['Bảng hoa hồng'], ['HẠNG MỤC', 'Ngày', 'STT', 'Tên sản phẩm', 'Số lượng', 'Giá', 'Tên Khách hàng'],
+    ['THÁNG 7', '13/07/2026', '1', 'Mặt nạ A', '1', '2.100.000 đ', 'Spa X'], ['', '', '2', 'Mặt nạ B', '2', '1.000.000 đ'], ['', '27/07/2026', '3', 'Kem C', '', '1.265.000 đ', 'Khách Y']];
+  const r = P.parseCommission(g);
+  assert.equal(r.length, 3);
+  assert.deepEqual([r[1].month, r[1].date, r[1].customer, r[1].amount], ['THÁNG 7', '13/07/2026', 'Spa X', 2000000]);
+  assert.equal(r[2].qty, 1); assert.equal(r[2].customer, 'Khách Y');
+});
+
 // ---------------- dữ liệu thật (tùy chọn) ----------------
 const fs = require('node:fs');
 const path = require('node:path');

@@ -231,7 +231,87 @@
     return { title: sheet.properties && sheet.properties.title, rows: rows, merges: merges };
   }
 
+  /* ---- Tab phụ: KPI Năm & Hoa hồng doanh số ---- */
+  function sv(grid, r, c) {
+    var row = grid[r]; if (!row) return '';
+    var x = row[c]; if (x == null) return '';
+    if (Array.isArray(x)) x = x[0];
+    return String(x == null ? '' : x).replace(/\s+/g, ' ').trim();
+  }
+  function rowLen(grid, r) { return grid[r] ? grid[r].length : 0; }
+  /** "22.240.000 đ" → 22240000; "12" → 12; "" → null */
+  function num(v) {
+    v = String(v == null ? '' : v).replace(/[^0-9,.\-]/g, '');
+    if (!v) return null;
+    if (/^\d{1,3}([.,]\d{3})+$/.test(v)) v = v.replace(/[.,]/g, '');
+    else v = v.replace(',', '.');
+    var n = parseFloat(v); return isNaN(n) ? null : n;
+  }
+  /** Tab "KPI Năm": các bảng phụ bắt đầu bằng ô "Phân loại", mỗi bảng thuộc một nhân viên. */
+  function parseKpiYear(grid) {
+    var names = {}, out = [], r, c;
+    for (r = 0; r < grid.length; r++) { var n0 = sv(grid, r, 0); if (n0 && n0.split(' ').length <= 3 && !/nhân viên|báo cáo/i.test(n0)) names[n0] = 1; }
+    var heads = [];
+    for (r = 0; r < grid.length; r++) for (c = 0; c < rowLen(grid, r); c++) if (/^phân loại$/i.test(sv(grid, r, c))) { heads.push({ r: r, c: c }); break; }
+    heads.forEach(function (h, hi) {
+      var end = hi + 1 < heads.length ? heads[hi + 1].r : grid.length;
+      var col = { label: h.c }, cc;
+      for (cc = h.c + 1; cc < rowLen(grid, h.r); cc++) {
+        var t = sv(grid, h.r, cc).toLowerCase();
+        if (col.prev == null && /2025/.test(t)) col.prev = cc;
+        else if (col.cur == null && /hiện tại/.test(t)) col.cur = cc;
+        else if (col.kpi == null && /^kpi/.test(t)) col.kpi = cc;
+        else if (col.cost == null && /chi phí/.test(t)) col.cost = cc;
+        else if (col.eff == null && /hiệu quả/.test(t)) col.eff = cc;
+      }
+      for (cc = 0; cc < h.c; cc++) if (/^hạng mục$/i.test(sv(grid, h.r, cc))) col.grp = cc;
+      var person = '';
+      for (var rr = h.r; rr <= Math.min(h.r + 2, end - 1) && !person; rr++)
+        for (cc = 0; cc < rowLen(grid, rr); cc++) if (names[sv(grid, rr, cc)]) { person = sv(grid, rr, cc); break; }
+      var block = { person: person || 'Chưa ghi tên', rows: [], total: null }, idx = 0, grp = '';
+      for (rr = h.r + 1; rr < end; rr++) {
+        var prev = num(sv(grid, rr, col.prev)), cur = num(sv(grid, rr, col.cur)), kpi = num(sv(grid, rr, col.kpi));
+        if (col.grp != null && sv(grid, rr, col.grp)) grp = sv(grid, rr, col.grp);
+        if (prev == null && cur == null && kpi == null) continue;
+        var label = sv(grid, rr, col.label);
+        var item = { label: label, grp: grp, prev: prev, cur: cur, kpi: kpi, cost: col.cost != null ? num(sv(grid, rr, col.cost)) : null, eff: col.eff != null ? sv(grid, rr, col.eff) : '' };
+        if (/^total$|^tổng/i.test(label)) { block.total = item; break; }
+        idx++; if (!label) { item.label = 'Mục ' + idx; item.unnamed = true; block.unnamed = (block.unnamed || 0) + 1; }
+        block.rows.push(item);
+      }
+      if (!block.total) block.total = block.rows.reduce(function (a, x) { a.prev += x.prev || 0; a.cur += x.cur || 0; a.kpi += x.kpi || 0; return a; }, { label: 'Tổng', prev: 0, cur: 0, kpi: 0 });
+      block.total.cost = block.rows.reduce(function (a, x) { return a + (x.cost || 0); }, 0);
+      if (block.rows.length) out.push(block);
+    });
+    return out;
+  }
+  /** Tab "Hoa hồng DS": tháng/ngày/khách là ô gộp → mang giá trị xuống. */
+  function parseCommission(grid) {
+    var h = -1, col = {}, r, c;
+    for (r = 0; r < grid.length && h < 0; r++) for (c = 0; c < rowLen(grid, r); c++) if (/tên sản phẩm/i.test(sv(grid, r, c))) { h = r; break; }
+    if (h < 0) return [];
+    for (c = 0; c < rowLen(grid, h); c++) {
+      var t = sv(grid, h, c).toLowerCase();
+      if (/hạng mục|tháng/.test(t)) col.month = c; else if (/^ngày/.test(t)) col.date = c; else if (/tên sản phẩm/.test(t)) col.product = c;
+      else if (/số lượng/.test(t)) col.qty = c; else if (/giá|thành tiền/.test(t)) col.price = c; else if (/khách/.test(t)) col.customer = c;
+    }
+    var out = [], month = '', date = '', cust = '';
+    for (r = h + 1; r < grid.length; r++) {
+      if (col.month != null && sv(grid, r, col.month)) month = sv(grid, r, col.month);
+      if (col.date != null && sv(grid, r, col.date)) { date = sv(grid, r, col.date); cust = ''; }
+      if (col.customer != null && sv(grid, r, col.customer)) cust = sv(grid, r, col.customer);
+      var prod = sv(grid, r, col.product);
+      if (!prod) continue;
+      var qty = num(sv(grid, r, col.qty)); if (qty == null) qty = 1;
+      var price = num(sv(grid, r, col.price)) || 0;
+      out.push({ month: month, date: date, product: prod, qty: qty, price: price, amount: qty * price, customer: cust });
+    }
+    return out;
+  }
+
   var api = {
+    parseKpiYear: parseKpiYear,
+    parseCommission: parseCommission,
     parseMonthSheet: parseMonthSheet,
     gridFromApiSheet: gridFromApiSheet,
     monthOfTitle: monthOfTitle,

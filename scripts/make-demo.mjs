@@ -10,10 +10,22 @@ const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
 const PEOPLE = {
-  'Ngọc Ngân': { 'Website + sàn TMĐT': ['Viết bài SEO serum vitamin C', 'Tối ưu trang sản phẩm kem chống nắng', 'Cập nhật banner website', 'Quản lý đơn sàn TMĐT'], SOCIAL: ['Thiết kế bài đăng Facebook', 'Lên lịch post fanpage tuần', 'Quản lý Instagram', 'Trả lời inbox khách hàng'], 'Quà tặng': ['Chuẩn bị quà tri ân khách hàng', 'Đặt hộp quà Tết'] },
-  'Minh Thư': { Video: ['Quay video review sữa rửa mặt', 'Dựng video hướng dẫn skincare', 'Video unbox bộ quà Tết'], Tiktok: ['Đăng video TikTok hằng ngày', 'Tìm và liên hệ KOC', 'Cập nhật link bio TikTok'], Shopee: ['Cập nhật giá & hình ảnh Shopee', 'Mua voucher extra', 'Làm bảng giá sản phẩm'], Livestream: ['Livestream khung giờ vàng', 'Kịch bản livestream cuối tuần'] },
-  'Sỹ Hoàng': { 'Quay Dựng Video': ['Video dài giới thiệu nhà máy', 'Video ngắn quy trình sản xuất', 'Cắt video highlight sự kiện'], 'Thiết Kế': ['Thiết kế bảng tên công ty', 'Thiết kế tờ rơi sản phẩm', 'Thiết kế catalogue 2027'], 'Chụp Ảnh': ['Chụp ảnh sản phẩm mới', 'Chỉnh ảnh lookbook'] },
-  'Viễn Khương': { 'Quảng cáo': ['Chạy ads chiến dịch 12.12', 'Báo cáo hiệu quả ads tuần', 'Test mẫu quảng cáo mới'], Event: ['Chuẩn bị workshop chăm sóc da', 'Tổng kết sự kiện tháng'] }
+  'Sỹ Hoàng': {
+    'Quay Dựng Video': ['Video quy trình nuôi cá tra Tân Phú Sơn', 'Dựng video giới thiệu nhà máy Tân Phú Sơn', 'Video Radieux Melaless whitening cream', 'Dựng video quy trình Dr Lab Aya Peel', 'Reels Synergie serum phục hồi', 'Cắt video highlight workshop Radieux'],
+    'Chụp Ảnh': ['Chụp ảnh sản phẩm Synergie', 'Chụp ảnh món ngon từ cá Tân Phú Sơn', 'Chỉnh ảnh lookbook Radieux'],
+    'Thiết Kế': ['Thiết kế catalogue Dr Lab 2027', 'Thiết kế banner website Tân Phú Sơn']
+  },
+  'Minh Thư': {
+    Livestream: ['Livestream khung giờ vàng Radieux', 'Host livestream Synergie cuối tuần', 'Kịch bản livestream Dr Lab'],
+    Event: ['Chạy workshop chăm sóc da Radieux', 'Sự kiện tri ân đại lý Synergie', 'Push số TikTok Shop Dr Lab'],
+    Video: ['Quay video review Synergie', 'Video unbox bộ quà Tết Radieux', 'Quay video TikTok món cá Tân Phú Sơn'],
+    'Sàn TMĐT': ['Cập nhật listing Shopee Radieux', 'Voucher TikTok Shop Dr Lab', 'Làm CTKM 12.12 Synergie trên Shopee', 'Tìm KOC review Radieux']
+  },
+  'Ngọc Ngân': {
+    'Website + sàn TMĐT': ['Viết bài SEO cá tra fillet Tân Phú Sơn', 'Viết bài SEO công thức món cá Tân Phú Sơn', 'Bài SEO serum Synergie', 'Bài SEO peel da Dr Lab', 'Quản trị website Tân Phú Sơn', 'Backlink website Radieux'],
+    SOCIAL: ['Bài Facebook Radieux tuần này', 'Bài Facebook Dr Lab trước - sau', 'Lên lịch post fanpage Synergie', 'Seeding bài workshop Radieux', 'Trực page phản hồi khách hàng'],
+    'Khác': ['Cập nhật Google Map cửa hàng Tân Phú Sơn']
+  }
 };
 
 function monthTasks(key, n, opts) {
@@ -30,7 +42,8 @@ function monthTasks(key, n, opts) {
         const d = [];
         for (let k = 0; k < len; k++) if (start + k * (1 + Math.floor(rnd() * 2)) <= dim) d.push(start + k * (1 + Math.floor(rnd() * 2)));
         const s = opts.status(d[d.length - 1], dim);
-        const task = { id: `${key}-d${i++}`, p, c, t, q: rnd() < 0.3 ? 1 + Math.floor(rnd() * 5) : null, d: [...new Set(d)], s, link: null, rec: /hằng|tuần|Quản lý/.test(t), src: 'Dữ liệu demo', inf: false };
+
+        const task = { id: `${key}-d${i++}`, p, c, t, q: rnd() < 0.3 ? 1 + Math.floor(rnd() * 5) : null, d: [...new Set(d)], s, link: null, rec: /hằng|tuần|Quản trị|Trực/.test(t), src: 'Dữ liệu demo', inf: false };
         if (rnd() < 0.15) task.pr = 'high';
         if (s === 'done') task.dn = `${key}-${String(Math.min(dim, d[d.length - 1])).padStart(2, '0')}`;
         if (opts.working && s !== 'todo') task.hist = [{ at: `${key}-${String(Math.min(key === '2026-12' ? 8 : dim, d[0])).padStart(2, '0')}T0${1 + Math.floor(rnd() * 8)}:${10 + Math.floor(rnd() * 49)}:00.000Z`, f: 'todo', to: s, by: p }];
@@ -46,8 +59,24 @@ const dec = (last) => (last < 9 ? (rnd() < 0.75 ? 'done' : pick(['doing', 'revie
 
 const demo = {
   meta: { source: 'Demo', note: 'Dữ liệu giả lập để xem thử giao diện. Không phải dữ liệu thật.' },
-  state: { v: 3, ver: 1, kpi: { '2026-12': { 'Minh Thư': 12, 'Ngọc Ngân': 12 } }, months: { '2026-11': monthTasks('2026-11', 0.8, { status: past, working: true }), '2026-12': monthTasks('2026-12', 0.85, { status: dec, working: true }) } },
-  ref: { months: { '2026-09': monthTasks('2026-09', 0.7, { status: past }), '2026-10': monthTasks('2026-10', 0.75, { status: past }) } }
+  // Đọc hết: mọi tháng đều là tháng làm việc
+  state: { v: 3, ver: 1, kpi: { '2026-12': { 'Minh Thư': 12, 'Ngọc Ngân': 12 } }, months: {
+    '2026-09': monthTasks('2026-09', 0.6, { status: past }), '2026-10': monthTasks('2026-10', 0.65, { status: past }),
+    '2026-11': monthTasks('2026-11', 0.75, { status: past, working: true }), '2026-12': monthTasks('2026-12', 0.8, { status: dec, working: true }) } },
+  ref: { months: {} },
+  extra: {
+    kpiYear: [{ sheet: 'KPI Năm', blocks: [
+      { person: 'Sỹ Hoàng', rows: [['Video Tân Phú Sơn', 4, 9, 15], ['Video Radieux', 3, 11, 15], ['Video Dr Lab', 0, 8, 15], ['Video Synergie', 2, 6, 12], ['Video sự kiện', 3, 5, 8], ['Chụp ảnh sản phẩm', 5, 14, 30]].map(kr), total: null },
+      { person: 'Minh Thư', rows: [['Livestream', 21, 18, 55], ['Sự kiện / workshop', 6, 4, 8], ['Video TikTok', 37, 26, 60], ['Đơn sàn TMĐT (nghìn)', 50, 64, 120], ['KOC/UGC', 10, 7, 24]].map(kr), total: null },
+      { person: 'Ngọc Ngân', rows: [['Viết bài chuẩn SEO', 39, 58, 120, 'Website'], ['Backlink', 0, 35, 120, 'Website'], ['Bài báo chí', 0, 3, 12, 'Website'], ['Bài Facebook', 113, 96, 150], ['Seeding', 30, 41, 80], ['Google Map', 1, 3, 5]].map(kr), total: null }
+    ].map((b) => ({ ...b, total: b.rows.reduce((a, x) => ({ label: 'Total', prev: a.prev + x.prev, cur: a.cur + x.cur, kpi: a.kpi + x.kpi, cost: 0 }), { prev: 0, cur: 0, kpi: 0 }) })) }],
+    commission: [
+      { month: 'THÁNG 11', date: '08/11/2026', product: 'Serum phục hồi Synergie (demo)', qty: 2, price: 890000, customer: 'Spa A (demo)' },
+      { month: 'THÁNG 11', date: '21/11/2026', product: 'Kem dưỡng Radieux (demo)', qty: 1, price: 1250000, customer: 'Khách lẻ (demo)' },
+      { month: 'THÁNG 12', date: '05/12/2026', product: 'Bộ peel Dr Lab (demo)', qty: 3, price: 1450000, customer: 'Clinic B (demo)' }
+    ].map((r) => ({ ...r, amount: r.qty * r.price, sheet: 'Hoa hồng DS (demo)' }))
+  }
 };
+function kr(a) { return { label: a[0], prev: a[1], cur: a[2], kpi: a[3], grp: a[4] || '', cost: null, eff: '' }; }
 writeFileSync(join(root, 'data', 'demo.json'), JSON.stringify(demo));
 console.log('demo.json:', Object.entries(demo.state.months).map(([k, v]) => `${k}=${v.length}`).join(', '));

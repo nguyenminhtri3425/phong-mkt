@@ -13,7 +13,8 @@
  *
  * Script Properties (Cài đặt dự án → Thuộc tính tập lệnh), đều tùy chọn:
  *   YEAR            Năm của các tab "Tháng N" (mặc định 2026)
- *   WORKING_MONTHS  Tháng làm việc khởi tạo lần đầu, ví dụ "2026-11,2026-12"
+ *   WORKING_MONTHS  Chỉ dùng khi muốn giới hạn: tháng làm việc khởi tạo lần đầu, ví dụ "2026-11,2026-12".
+ *                   Để trống (mặc định) = đọc TẤT CẢ tab "Tháng N", tab mới tự được thêm khi đồng bộ.
  *   WRITE_BACK      "true" để tô màu ô "Chi tiết" trong tab tháng khi đổi trạng thái (mặc định tắt)
  *   API_TOKEN       Bắt buộc khi gọi API từ bản GitHub Pages (doGet/doPost với ?action=…)
  *   SPREADSHEET_ID  Chỉ cần nếu script KHÔNG gắn vào sheet (script độc lập)
@@ -21,7 +22,8 @@
 
 var STATE_SHEET = '_dashboard_state';
 var CHUNK = 45000; // giới hạn 50.000 ký tự / ô
-var CACHE_KEY = 'mkt_ref_v1';
+var CACHE_KEY = 'mkt_ref_v2';
+var EXTRA_KEY = 'mkt_extra_v1';
 
 function props_() { return PropertiesService.getScriptProperties(); }
 function cfg_(k, d) { var v = props_().getProperty(k); return v == null || v === '' ? d : v; }
@@ -79,7 +81,7 @@ function apiSyncFromSheet() { return JSON.stringify(apiSync_()); }
 function apiGetAll_() {
   var state = loadState_();
   if (!Object.keys(state.months).length) state = initState_();
-  return { state: state, ref: { months: refMonths_(state) }, meta: meta_(state) };
+  return { state: state, ref: { months: refMonths_(state) }, extra: extras_(), meta: meta_(state) };
 }
 
 function apiApply_(payload) {
@@ -104,13 +106,22 @@ function apiSync_() {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
-    CacheService.getScriptCache().remove(CACHE_KEY + '_n');
+    CacheService.getScriptCache().removeAll([CACHE_KEY + '_n', EXTRA_KEY]);
     var state = loadState_();
     if (!Object.keys(state.months).length) state = initState_();
     var report = { added: 0, updated: 0 };
     var tabs = monthTabs_();
+    report.months = [];
+    if (!cfg_('WORKING_MONTHS', '')) {
+      // Đọc hết: tab "Tháng N" mới xuất hiện trên sheet tự thành tháng làm việc
+      Object.keys(tabs).forEach(function (k) {
+        if (state.months[k]) return;
+        state.months[k] = SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks.map(MktOps.normTask);
+        report.months.push(k); report.added += state.months[k].length;
+      });
+    }
     Object.keys(state.months).forEach(function (k) {
-      if (!tabs[k]) return;
+      if (!tabs[k] || report.months.indexOf(k) >= 0) return;
       var parsed = SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks;
       var r = mergeFromSheet_(state.months[k], parsed);
       report.added += r.added; report.updated += r.updated;
@@ -118,7 +129,7 @@ function apiSync_() {
     state.syncedAt = nowText_();
     state.ver = (state.ver || 0) + 1;
     saveState_(state);
-    return { state: state, ref: { months: refMonths_(state) }, meta: meta_(state), report: report };
+    return { state: state, ref: { months: refMonths_(state) }, extra: extras_(), meta: meta_(state), report: report };
   } finally {
     lock.releaseLock();
   }
@@ -196,14 +207,31 @@ function refMonths_(state) {
   return all;
 }
 
+/** Tab phụ: "KPI Năm" (KPI cả năm theo người) và "Hoa hồng DS…" (doanh số hoa hồng). Cache 10 phút. */
+function extras_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get(EXTRA_KEY);
+  if (hit) { try { return JSON.parse(hit); } catch (e) { /* đọc lại */ } }
+  var out = { kpiYear: [], commission: [] };
+  ss_().getSheets().forEach(function (sh) {
+    var name = sh.getName();
+    var isKpi = /kpi/i.test(name), isCom = /hoa\s*h[ồo]ng/i.test(name);
+    if (!isKpi && !isCom) return;
+    try {
+      var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), Math.max(1, sh.getLastColumn())).getDisplayValues();
+      if (isKpi) { var blocks = SheetParser.parseKpiYear(vals); if (blocks.length) out.kpiYear.push({ sheet: name, blocks: blocks }); }
+      if (isCom) out.commission = out.commission.concat(SheetParser.parseCommission(vals).map(function (r) { r.sheet = name; return r; }));
+    } catch (e) { console.warn(name + ': ' + e); }
+  });
+  try { cache.put(EXTRA_KEY, JSON.stringify(out), 600); } catch (e) { /* quá lớn */ }
+  return out;
+}
+
 /** Lần chạy đầu: lấy các tháng làm việc từ sheet. */
 function initState_() {
   var tabs = monthTabs_();
   var keys = cfg_('WORKING_MONTHS', '').split(',').map(function (s) { return s.trim(); }).filter(String);
-  if (!keys.length) {
-    var all = Object.keys(tabs).sort();
-    keys = all.slice(-2);
-  }
+  if (!keys.length) keys = Object.keys(tabs).sort(); // đọc hết mọi tab tháng
   var state = { v: 3, months: {}, kpi: {}, ver: 1, syncedAt: nowText_() };
   keys.forEach(function (k) {
     state.months[k] = tabs[k] ? SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks.map(MktOps.normTask) : [];
@@ -219,6 +247,7 @@ function mergeFromSheet_(list, parsed) {
   var byId = {}, byKey = {};
   list.forEach(function (t) { byId[t.id] = t; byKey[key(t)] = t; });
   parsed.forEach(function (p) {
+    p = MktOps.normTask(JSON.parse(JSON.stringify(p))); // cùng chuẩn hạng mục/thương hiệu với dữ liệu đã lưu
     var cur = byId[p.id];
     if (cur && cur.t.toLowerCase().trim() !== p.t.toLowerCase().trim()) cur = null; // dòng đã đổi nội dung
     if (!cur) cur = byKey[key(p)];

@@ -2,6 +2,8 @@
 
 Bảng theo dõi **tiến độ công việc, workflow và KPI** cho team Marketing HomieSkin. Dữ liệu lấy thẳng từ Google Sheet **“BÁO CÁO TEAM MARKETING”**, trạng thái được lưu ngược vào chính Sheet đó (tab ẩn `_dashboard_state`) nên cả team mở là thấy cùng một kết quả.
 
+Team 3 người làm cho **4 thương hiệu**: **Tân Phú Sơn** (thương hiệu cá, website), **Radieux**, **Dr Lab** và **Synergie** (mỹ phẩm). Mỗi vị trí có không gian làm việc riêng.
+
 ![Tổng quan](docs/tong-quan.png)
 
 > Ảnh chụp dùng **dữ liệu demo giả lập**. Dữ liệu thật chỉ hiện khi mở qua Google Apps Script bằng tài khoản có quyền vào Sheet.
@@ -11,18 +13,33 @@ Bảng theo dõi **tiến độ công việc, workflow và KPI** cho team Market
 | Khu vực | Có gì |
 |---|---|
 | **Tổng quan** | 4 thẻ KPI: % hoàn thành, tổng task, đang làm, trễ hạn (so với tháng trước) · biểu đồ **tiến độ theo ngày** xếp chồng theo màu trạng thái, có chế độ **tích lũy (burn-up)** · vòng tròn phân bổ trạng thái · task theo người · tiến độ KPI từng người · hoạt động gần đây · lịch sắp tới · gợi ý trong ngày |
+| **Không gian theo vị trí** | Chọn *Cả team / Hoàng / Thư / Ngân* ở thanh bên (điện thoại: ô chọn trên cùng). Mỗi người có thẻ vai trò, đầu ra riêng, “việc cần làm hôm nay”, KPI năm, việc theo thương hiệu và **nhãn trạng thái theo nghề** (bảng dưới). Màu trạng thái giữ nguyên |
+| **Thương hiệu** | Thanh lọc thương hiệu trên mọi trang · tab **Thương hiệu**: thẻ từng thương hiệu (tiến độ, ai làm, loại việc), bảng thương hiệu × thành viên, thương hiệu qua các tháng · **gắn thương hiệu hàng loạt** cho task Sheet không ghi tên thương hiệu |
+| **Loại công việc** | Tự nhận diện từ hạng mục + tên task: Video, Livestream, Sự kiện, Sàn TMĐT, SEO & Website, Facebook & Social, Thiết kế, Chụp ảnh. Bấm để lọc |
 | **Liên kết lọc** | Bấm người, cột ngày, trạng thái hoặc thẻ KPI thì **toàn trang** lọc theo. Mỗi bộ lọc hiện thành một chip, bấm để bỏ lọc |
 | **Checklist** | Tick ✓ là xong · đổi trạng thái · sửa, nhân bản, xóa · nhóm theo người hoặc hạng mục · tìm kiếm · lọc “Chưa xong / Trễ hạn” · xuất CSV |
 | **Kanban** | 6 cột trạng thái, kéo thả trên máy tính, ô chọn trạng thái trên điện thoại |
 | **Lịch nội dung** | Lịch tháng, mỗi ô ngày liệt kê task. **Kéo task sang ngày khác để dời lịch.** Task chưa xếp ngày được gom riêng để kéo vào lịch |
 | **Thành viên** | Thẻ từng người (số task, % xong, trễ hạn, hạng mục chính) · **gán lại hàng loạt** các task mà Sheet để trống tên người phụ trách |
-| **Báo cáo** | Bảng theo người × trạng thái, hạng mục × người, so sánh các tháng · xuất CSV mở được bằng Excel |
-| **Workflow** | Mẫu quy trình tự sinh các bước: *Video sản phẩm* (Kịch bản → Quay → Dựng → Duyệt → Đăng), *Bài SEO*, *Livestream*, *Ấn phẩm thiết kế*, *Booking KOC/KOL* |
+| **Báo cáo** | Theo người × trạng thái, theo thương hiệu, **KPI năm 2026** (đọc tab `KPI Năm`), **hoa hồng doanh số** (đọc tab `Hoa hồng DS team MKT`), hạng mục × người, so sánh các tháng · xuất CSV mở được bằng Excel |
+| **Workflow** | Mẫu quy trình tự sinh các bước: *Video sản phẩm*, *Video ngắn/Reels*, *Chụp ảnh*, *Livestream*, *Sự kiện/Workshop*, *Chiến dịch sàn TMĐT*, *Bài SEO*, *Bài Facebook*, *Ấn phẩm thiết kế*, *Booking KOC/KOL*. Mẫu hay dùng của từng vị trí được đánh ★ và có nút tạo nhanh trong không gian của người đó |
 | **Task** | Trạng thái **Chờ duyệt** + người duyệt · ưu tiên · hạn chót riêng (khác ngày làm) · ghi chú/bình luận · lịch sử đổi trạng thái · đánh dấu việc lặp lại |
-| **Tháng** | Tháng làm việc (sửa được) và tháng tham khảo (chỉ xem). **Tạo tháng mới** bằng cách nhân bản từ tháng bất kỳ: lấy tất cả / chỉ chưa xong / chỉ việc lặp lại / tháng trống, có thể giữ nguyên ngày |
+| **Tháng** | **Đọc hết mọi tab `Tháng N`**: tất cả đều là tháng làm việc, tab mới thêm vào Sheet tự xuất hiện khi bấm Đồng bộ. “Trễ hạn” chỉ tính cho tháng hiện tại và tháng trước để tháng cũ không báo đỏ. **Tạo tháng mới** bằng cách nhân bản từ tháng bất kỳ: lấy tất cả / chỉ chưa xong / chỉ việc lặp lại / tháng trống, có thể giữ nguyên ngày |
 | **Khác** | Hoàn tác nhiều bước (Ctrl/⌘+Z) · chống ghi đè khi nhiều người sửa cùng lúc · tự cập nhật khi người khác sửa · giao diện tối · dùng tốt trên điện thoại 360 px |
 
 Phím tắt: `/` tìm kiếm · `N` thêm task · `Ctrl/⌘ + Z` hoàn tác.
+
+### Vị trí và nhãn trạng thái
+
+| Người | Vị trí | Đầu ra theo dõi | Nhãn trạng thái (Chưa cập nhật · Đang làm · Chờ duyệt · Delay · Xong) |
+|---|---|---|---|
+| Sỹ Hoàng | Video Editor | Video · Ảnh & thiết kế | Chờ footage · Đang dựng · Chờ duyệt bản dựng · Chờ sửa / feedback · Đã xuất file |
+| Minh Thư | Host · Video · Sự kiện · Sàn TMĐT | Live & sự kiện · Video · Sàn TMĐT | Chưa bắt đầu · Đang triển khai · Chờ duyệt · Hoãn / chờ · Hoàn tất |
+| Ngọc Ngân | Content SEO & Facebook | Bài SEO & website · Facebook & social | Chưa viết · Đang viết · Chờ duyệt bài · Chờ sửa · Đã đăng |
+
+Cấu hình nằm ở `ROLES` trong [`src/app.js`](src/app.js); thương hiệu và từ khóa nhận diện ở `BRANDS` / `BRAND_RULES` trong [`src/ops.js`](src/ops.js).
+
+**Nhận diện thương hiệu:** tên task/hạng mục có *Tân Phú Sơn, Phú Sơn, TPS, cá tra* → Tân Phú Sơn; *Radieux, RadiXO, Melaless* → Radieux; *Dr Lab, DR+LAB, Aya Peel* → Dr Lab; *Synergie* → Synergie; còn lại → “Chung / nội bộ”. Sheet hiện tại hiếm khi ghi tên thương hiệu nên phần lớn task cũ rơi vào “Chung”; gắn lại hàng loạt ở tab Thương hiệu, hoặc chọn thương hiệu khi tạo task mới.
 
 ### Màu trạng thái
 
@@ -59,16 +76,16 @@ Cách làm bằng dòng lệnh (tùy chọn): cài [clasp](https://github.com/go
 | Khóa | Ý nghĩa | Mặc định |
 |---|---|---|
 | `YEAR` | Năm của các tab `Tháng N` | `2026` |
-| `WORKING_MONTHS` | Tháng làm việc khi chạy lần đầu | 2 tab tháng mới nhất (`2026-11,2026-12`) |
+| `WORKING_MONTHS` | Chỉ đặt khi muốn **giới hạn** tháng làm việc (ví dụ `2026-11,2026-12`); các tab khác thành tham khảo, chỉ xem | trống = đọc hết mọi tab |
 | `WRITE_BACK` | `true` để tô màu ô **Chi tiết** trong tab tháng khi đổi trạng thái (theo bảng màu NOTE) | tắt |
 | `API_TOKEN` | Bật API HTTP cho bản web tĩnh (xem dưới) | tắt |
 | `SPREADSHEET_ID` | Chỉ cần nếu script không gắn vào Sheet | — |
 
 ### Dữ liệu được lưu thế nào
 
-- **Tháng tham khảo** (Tháng 1 → 10/2026): đọc trực tiếp từ các tab, chỉ xem, có bộ nhớ đệm 10 phút.
-- **Tháng làm việc** (11 và 12/2026, cùng các tháng tạo thêm): lưu trong tab ẩn `_dashboard_state` (JSON). Mọi lần ghi đi qua `LockService` và gửi **từng thao tác** chứ không gửi cả trang, nên hai người sửa hai task khác nhau không ghi đè nhau. Nếu cùng sửa một task, người sau được báo và tải lại bản mới.
-- Nút **Đồng bộ** đọc lại tab tháng: thêm task mới trên Sheet vào dashboard, cập nhật hạng mục, số lượng, ngày, link mà **không mất** trạng thái và ghi chú đã cập nhật trên dashboard.
+- **Tháng làm việc** (mặc định mọi tab `Tháng N`, cùng các tháng tạo thêm): lưu trong tab ẩn `_dashboard_state` (JSON). Mọi lần ghi đi qua `LockService` và gửi **từng thao tác** chứ không gửi cả trang, nên hai người sửa hai task khác nhau không ghi đè nhau. Nếu cùng sửa một task, người sau được báo và tải lại bản mới.
+- **Tab phụ** `KPI Năm` và `Hoa hồng DS…`: đọc trực tiếp (chỉ xem), bộ nhớ đệm 10 phút, hiện ở Báo cáo và không gian từng người.
+- Nút **Đồng bộ** thêm tab tháng mới và đọc lại tab tháng: thêm task mới trên Sheet vào dashboard, cập nhật hạng mục, số lượng, ngày, link mà **không mất** trạng thái và ghi chú đã cập nhật trên dashboard.
 - `resetDashboardState()` (chạy tay trong trình soạn thảo) xóa trạng thái và đọc lại từ đầu. Cẩn thận: mất các tick đã làm.
 
 ### Quy tắc đọc Sheet
@@ -80,6 +97,8 @@ Parser ([`src/parser.js`](src/parser.js)) xử lý các trường hợp đặc b
 - Tháng 10 có vài cột ngày ghi nhầm tháng 9: bỏ qua, ưu tiên cột đúng tháng theo tên tab.
 - Cột `Nhân viên` và `Danh mục` là ô gộp; ô trống lấy giá trị phía trên. Khối **không ghi tên** được gán theo thứ tự: Sỹ Hoàng → Minh Thư → “Chưa ghi tên”, có dấu `*` và sửa được ở tab Thành viên.
 - Bỏ qua dòng header lặp; dừng đọc ở dòng `NOTE:`.
+- Tab `KPI Năm`: mỗi bảng phụ bắt đầu ở ô `Phân loại`, cột nhận theo tiêu đề (`Số lượng 2025`, `Hiện tại`, `KPI 2026`, `Chi phí`, `Hiệu quả`) nên chịu được bảng lệch cột; tên người lấy từ các dòng quanh tiêu đề; dừng ở dòng `Total`. Dòng không có tên phân loại hiện là “Mục N”.
+- Tab `Hoa hồng`: tháng, ngày, khách là ô gộp nên mang giá trị xuống; tiền dạng `2.100.000 đ`.
 - Một task có lịch vào một ngày nếu ô ngày **có chữ** hoặc **được tô màu khác nền** (nền: `FFFFFF`, `EFEFEF`, `F3F3F3`, `C6BBE3`, `D9EAD3`).
 
 Đối chiếu ngày 09/12/2026: 649 task (Tháng 1: 98, 3: 39, 4: 69, 5: 53, 6: 51, 7: 73, 8: 80, 9: 74, 10: 55, **11: 51, 12: 6**).
@@ -120,9 +139,12 @@ Mô hình dữ liệu task (v3, có hàm migrate từ v2 của bản artifact c�
   "pr": "high | med | low", "due": 20, "rv": "Người duyệt",
   "cm": [{ "at": "9/12 10:30", "by": "Minh Thư", "text": "…" }],
   "hist": [{ "at": "2026-12-09T03:30:00Z", "f": "todo", "to": "done", "by": "Minh Thư" }],
-  "upd": "9/12 10:30", "dn": "2026-12-09", "rev": 3
+  "upd": "9/12 10:30", "dn": "2026-12-09", "rev": 3,
+  "b": "tps | radieux | drlab | synergie | chung"
 }
 ```
+
+![Không gian của Video Editor](docs/khong-gian.png)
 
 <p align="center"><img src="docs/dien-thoai.png" alt="Giao diện điện thoại" width="300"></p>
 
