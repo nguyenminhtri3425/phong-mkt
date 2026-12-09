@@ -88,6 +88,19 @@ Cách làm bằng dòng lệnh (tùy chọn): cài [clasp](https://github.com/go
 - Nút **Đồng bộ** thêm tab tháng mới và đọc lại tab tháng: thêm task mới trên Sheet vào dashboard, cập nhật hạng mục, số lượng, ngày, link mà **không mất** trạng thái và ghi chú đã cập nhật trên dashboard.
 - `resetDashboardState()` (chạy tay trong trình soạn thảo) xóa trạng thái và đọc lại từ đầu. Cẩn thận: mất các tick đã làm.
 
+### Các tab cấu hình trên Sheet
+
+Tab `HƯỚNG DẪN DASHBOARD` trong Sheet tóm tắt cách điền. Các tab có tên bắt đầu bằng `CẤU HÌNH -` được đọc theo **tiêu đề cột** (đổi thứ tự cột vẫn đọc được). Dòng 1 là hướng dẫn, tiêu đề ở dòng 3. Dòng bắt đầu bằng `VD:` là ví dụ và bị bỏ qua. Ô để trống thì dashboard dùng giá trị mặc định trong code.
+
+| Tab | Ai điền | Nội dung |
+|---|---|---|
+| `CẤU HÌNH - Thành viên` | Trưởng nhóm | Tên (giống cột A các tab tháng), vị trí, mô tả, còn làm việc (Có/Không), 5 nhãn trạng thái riêng, đầu ra theo dõi (nhóm cách nhau bằng dấu phẩy, gộp loại việc bằng `+`), mẫu quy trình hay dùng |
+| `CẤU HÌNH - Thương hiệu` | Trưởng nhóm | Mã, tên, viết tắt, mô tả, màu hex, từ khóa nhận diện. Từ khóa **bổ sung** cho quy tắc có sẵn. Luôn có `chung` |
+| `CẤU HÌNH - Quy trình` | Cả team | Mẫu checklist khi tạo việc mới: mã, tên, hạng mục, các bước cách nhau bằng `→` |
+| `CẤU HÌNH - KPI tháng` | Trưởng nhóm, đầu tháng | Tháng (`12/2026`), nhân viên, loại việc (trống = tổng), thương hiệu, mục tiêu. Hiện thành “Mục tiêu tháng · %” trên thẻ đầu ra |
+
+Trong tab tháng có thể thêm cột tiêu đề `Thương hiệu` ngay sau `Số lượng` (trước các cột ngày). Ô có giá trị thì dùng giá trị đó, ô trống thì tự nhận diện theo từ khóa. Thương hiệu chọn tay trên dashboard không bị đồng bộ ghi đè.
+
 ### Quy tắc đọc Sheet
 
 Parser ([`src/parser.js`](src/parser.js)) xử lý các trường hợp đặc biệt của Sheet, có test riêng:

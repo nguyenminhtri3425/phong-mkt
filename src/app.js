@@ -58,6 +58,7 @@
     }
   };
   var ROLE_PEOPLE = Object.keys(ROLES);
+  var DEFAULT_ROLES = ROLES, DEFAULT_WF = JSON.parse(JSON.stringify(WORKFLOWS)), DEFAULT_PEOPLE = KNOWN_PEOPLE.slice();
   var VIEWS = [
     { id: 'tong-quan', label: 'Tổng quan', icon: 'grid' },
     { id: 'checklist', label: 'Checklist', icon: 'check' },
@@ -187,6 +188,71 @@
   /** Nhãn trạng thái theo vai trò (người của task, hoặc không gian đang mở). Màu không đổi. */
   function stL(s, p) { var r = ROLES[p || S.f.person]; return (r && r.labels[s]) || ST[s].label; }
   function persona() { return ROLES[S.f.person] ? S.f.person : null; }
+  /* ---------- Cấu hình từ các tab "CẤU HÌNH - …" trên Google Sheet ---------- */
+  var TYPE_ALIASES = { video: 'video', quay: 'video', 'dựng': 'video', 'quay dựng': 'video', reels: 'video', livestream: 'live', live: 'live', host: 'live', 'sự kiện': 'event', event: 'event', workshop: 'event',
+    'sàn': 'san', 'sàn tmđt': 'san', shopee: 'san', 'tiktok shop': 'san', koc: 'san', kol: 'san', seo: 'seo', website: 'seo', 'bài seo': 'seo', facebook: 'social', fb: 'social', social: 'social', 'bài facebook': 'social', seeding: 'social',
+    'thiết kế': 'design', design: 'design', 'chụp ảnh': 'photo', 'ảnh': 'photo', photo: 'photo', 'khác': 'other' };
+  var TYPE_ICON = { video: 'film', live: 'mic', event: 'mic', san: 'cart', seo: 'globe', social: 'msg', design: 'image', photo: 'image', other: 'list' };
+  function typeOfLabel(x) {
+    x = String(x || '').trim().toLowerCase(); if (!x) return null;
+    if (TYPE_ALIASES[x]) return TYPE_ALIASES[x];
+    for (var k in TYPES) if (TYPES[k].toLowerCase() === x) return k;
+    var w = workType({ c: x, t: '' }); return w === 'other' ? null : w;
+  }
+  function wfKeyOf(x) {
+    x = String(x || '').trim().toLowerCase();
+    for (var k in WORKFLOWS) if (k === x || WORKFLOWS[k].name.toLowerCase() === x) return k;
+    return null;
+  }
+  function applyConfig(cfg) {
+    cfg = cfg || {};
+    ROLES = DEFAULT_ROLES; ROLE_PEOPLE = Object.keys(ROLES); KNOWN_PEOPLE = DEFAULT_PEOPLE.slice(); WORKFLOWS = JSON.parse(JSON.stringify(DEFAULT_WF));
+    if (cfg.brands && cfg.brands.length) {
+      OPS.setBrands(cfg.brands);
+      BRAND = {}; BRANDS.forEach(function (b) { BRAND[b.id] = b; });
+      Object.keys(S.state.months).forEach(function (k) { S.state.months[k].forEach(OPS.redetect); });
+      Object.keys(S.ref.months).forEach(function (k) { S.ref.months[k].forEach(OPS.redetect); });
+    }
+    if (cfg.workflows && cfg.workflows.length) {
+      WORKFLOWS = {};
+      cfg.workflows.forEach(function (w) { WORKFLOWS[w.id] = { name: w.name, cat: w.cat, steps: w.steps }; });
+    }
+    if (cfg.people && cfg.people.length) {
+      var roles = {};
+      cfg.people.forEach(function (c) {
+        if (!c.active) return;
+        var d = DEFAULT_ROLES[c.name] || {};
+        var outs = (c.outputs || []).map(function (o) {
+          var types = o.split(/\s*\+\s*/).map(typeOfLabel).filter(Boolean);
+          return types.length ? { label: o, types: types, icon: TYPE_ICON[types[0]] } : null;
+        }).filter(Boolean);
+        if (outs.length) outs.push({ label: 'Việc khác', types: null, icon: 'list' });
+        var labels = {}; STATUSES.forEach(function (s2) { labels[s2] = (c.labels && c.labels[s2]) || (d.labels && d.labels[s2]) || ST[s2].label; });
+        var wf = (c.wf || []).map(wfKeyOf).filter(Boolean);
+        roles[c.name] = {
+          title: c.title || d.title || 'Thành viên', desc: c.desc || d.desc || '', labels: labels,
+          outputs: outs.length ? outs : (d.outputs || [{ label: 'Việc đã xong', types: null, icon: 'list' }]),
+          icon: outs.length ? outs[0].icon : (d.icon || 'users'),
+          wf: wf.length ? wf : (d.wf || []).filter(function (k) { return WORKFLOWS[k]; })
+        };
+      });
+      ROLES = roles; ROLE_PEOPLE = Object.keys(roles);
+      KNOWN_PEOPLE = cfg.people.map(function (c) { return c.name; }).concat(DEFAULT_PEOPLE.filter(function (p) { return !cfg.people.some(function (c) { return c.name === p; }); }));
+    }
+    S.kpiCfg = cfg.kpi || [];
+  }
+  /** Mục tiêu từ tab "CẤU HÌNH - KPI tháng". types = null → dòng tổng (Loại việc để trống). */
+  function kpiTarget(p, k, types) {
+    var sum = 0, hit = false;
+    (S.kpiCfg || []).forEach(function (r) {
+      if (r.m !== k || r.p !== p) return;
+      var ty = typeOfLabel(r.type), isTotal = !r.type || /tổng|tất cả/i.test(r.type);
+      if (types ? !(ty && types.indexOf(ty) >= 0) : !isTotal) return;
+      if (S.f.brand && OPS.brandFromName(r.brand) !== S.f.brand) return;
+      sum += r.target; hit = true;
+    });
+    return hit ? sum : null;
+  }
   function outputTypes(r, o) {
     if (o.types) return o.types;
     var used = {}; r.outputs.forEach(function (x) { (x.types || []).forEach(function (t) { used[t] = 1; }); });
@@ -759,10 +825,11 @@
     var goals = ppl.map(function (p) {
       var l = tasksOf(k).filter(function (t) { return t.p === p && passText(t); });
       var cc = stats(l, k);
-      var target = (S.state.kpi[k] || {})[p] || cc.active;
+      var cfgT = kpiTarget(p, k, null);
+      var target = (S.state.kpi[k] || {})[p] || cfgT || cc.active;
       var pr = Math.min(100, pct(cc.done, target));
       return '<div class="goal" data-act="filter-person" data-person="' + esc(p) + '">' + avatar(p, 'sm') + '<div><div class="goal-name">' + esc(p) + (cc.late ? ' <small style="color:var(--st-cancel)">· ' + cc.late + ' trễ</small>' : '') + '</div>' +
-        '<div class="goal-sub"><span>' + cc.done + ' / ' + target + ' task' + ((S.state.kpi[k] || {})[p] ? ' (KPI)' : '') + '</span><span>' + pr + '%</span></div>' +
+        '<div class="goal-sub"><span>' + cc.done + ' / ' + target + ' task' + ((S.state.kpi[k] || {})[p] ? ' (KPI)' : cfgT ? ' (KPI Sheet)' : '') + '</span><span>' + pr + '%</span></div>' +
         '<div class="bar stack">' + ['done', 'review', 'doing', 'wait'].map(function (s) { var w = target ? cc[s] / Math.max(target, cc.active) * 100 : 0; return w ? '<i style="width:' + w + '%;background:' + ST[s].color + '"></i>' : ''; }).join('') + '</div></div></div>';
     }).join('');
     var goalCard = '<div class="card"><div class="card-head"><div><h2>Tiến độ KPI theo người</h2><p>Đã xong / mục tiêu tháng</p></div>' + (isWorking(k) ? '<button class="link" data-act="kpi">Đặt KPI</button>' : '') + '</div>' + (goals || '<div class="empty">Chưa có task</div>') + '</div>';
@@ -830,7 +897,7 @@
     return r.outputs.map(function (o) {
       var ty = outputTypes(r, o);
       var l = list.filter(function (t) { return ty.indexOf(workType(t)) >= 0; });
-      return { o: o, total: l.length, done: l.filter(function (t) { return t.s === 'done'; }).length };
+      return { o: o, total: l.length, done: l.filter(function (t) { return t.s === 'done'; }).length, tgt: kpiTarget(p, k, ty) };
     });
   }
   function roleCard(p, k) {
@@ -871,7 +938,7 @@
       (ro ? '' : '<div class="hero-actions"><span>Tạo nhanh theo quy trình:</span>' + r.wf.map(function (w) { return '<button class="btn sm" data-act="add-wf" data-wf="' + w + '">' + icon('plus') + esc(WORKFLOWS[w].name) + '</button>'; }).join('') + '</div>') + '</div>';
     var outs = outputStats(p, k, list);
     var tiles = '<div class="grid stats">' + outs.slice(0, 3).map(function (x, i) {
-      return '<div class="card stat ' + ['t-blue', 't-purple', 't-green'][i] + '"><div class="ico">' + icon(x.o.icon) + '</div><div class="lbl">' + esc(x.o.label) + '</div><div class="val">' + x.done + '<small>/' + x.total + '</small></div><div class="meta"><span>' + esc(stL('done', p)) + ' / tổng việc</span></div></div>';
+      return '<div class="card stat ' + ['t-blue', 't-purple', 't-green'][i] + '"><div class="ico">' + icon(x.o.icon) + '</div><div class="lbl">' + esc(x.o.label) + '</div><div class="val">' + x.done + '<small>/' + (x.tgt != null ? x.tgt : x.total) + '</small></div><div class="meta"><span>' + (x.tgt != null ? 'Mục tiêu tháng ' + x.tgt + ' · ' + pct(x.done, x.tgt) + '% · ' + x.total + ' việc' : esc(stL('done', p)) + ' / tổng việc') + '</span></div></div>';
     }).join('') +
       '<button class="card stat t-red" data-act="filter-status" data-st="late" aria-pressed="' + (S.f.status === 'late') + '">' + icon('chev', 'chev') + '<div class="ico">' + icon('clock') + '</div><div class="lbl">Trễ hạn</div><div class="val">' + c.late + '</div><div class="meta"><span>' + (c.doing + c.review) + ' ' + esc(stL('doing', p).toLowerCase()) + ' · ' + c.wait + ' ' + esc(stL('wait', p).toLowerCase()) + '</span></div></button></div>';
     // Việc cần làm hôm nay
@@ -941,7 +1008,7 @@
     var ops = [], undo = [];
     ids.forEach(function (id) {
       var t = findTask(id); if (!t) return;
-      var n = clone(t); n.b = b; n.upd = stamp();
+      var n = clone(t); n.b = b; n.bm = true; n.upd = stamp();
       ops.push({ op: 'upsert', m: S.month, task: n, base: t.rev }); undo.push({ op: 'upsert', m: S.month, task: clone(t) });
     });
     commit(ops, undo, 'Đã gắn ' + ops.length + ' task cho ' + BRAND[b].name);
@@ -1218,7 +1285,7 @@
         if (due && (due < 1 || due > dim)) { $('#d-err', form).textContent = 'Hạn chót phải từ 1 đến ' + dim; return; }
         var n = clone(t);
         var oldS = t.s;
-        Object.assign(n, { t: name, p: form.p.value, b: form.b.value || detectBrand(name + ' ' + form.c.value), c: form.c.value.trim() || 'Khác', d: pd.days, s: form.s.value, pr: form.pr.value, due: due, rv: form.rv.value.trim() || null, q: form.q.value === '' ? null : +form.q.value, link: form.link.value.trim() || null, rec: form.rec.checked });
+        Object.assign(n, { t: name, p: form.p.value, b: form.b.value || (n.bs && OPS.brandFromName(n.bs)) || detectBrand(name + ' ' + form.c.value), bm: !!form.b.value, c: form.c.value.trim() || 'Khác', d: pd.days, s: form.s.value, pr: form.pr.value, due: due, rv: form.rv.value.trim() || null, q: form.q.value === '' ? null : +form.q.value, link: form.link.value.trim() || null, rec: form.rec.checked });
         if (n.p !== t.p) n.inf = false;
         if (n.s !== oldS && !isNew) { n.hist = (n.hist || []).concat([{ at: new Date().toISOString(), f: oldS, to: n.s, by: S.me || undefined }]); if (n.s === 'done') n.dn = todayISO(); else delete n.dn; }
         if (form.cm && form.cm.value.trim()) n.cm = (n.cm || []).concat([{ at: stamp(), by: S.me || null, text: form.cm.value.trim() }]);
@@ -1546,6 +1613,7 @@
     S.ref = migrateRef(res.ref);
     S.meta = res.meta || {};
     if (res.extra) S.extra = res.extra;
+    applyConfig(S.extra && S.extra.config);
     if (!S.month || !tasksOf(S.month).length && !isWorking(S.month)) S.month = defaultMonth();
   }
   function reload() {

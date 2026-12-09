@@ -226,3 +226,67 @@ test('dữ liệu thật khớp số liệu bàn giao 09/12/2026', { skip: !fixt
   }
   assert.equal(total, 649);
 });
+
+test('tab CẤU HÌNH: đọc theo tiêu đề, bỏ dòng hướng dẫn và dòng VD', () => {
+  const people = P.parseConfig('people', [
+    ['Mỗi dòng là một người.'], [],
+    ['Tên nhân viên', 'Vị trí', 'Còn làm việc', 'Nhãn: Đang làm', 'Nhãn: Xong', 'Đầu ra theo dõi', 'Mẫu quy trình hay dùng'],
+    ['Người A', 'Editor', 'Có', 'Đang dựng', 'Đã xuất', 'Video, Chụp ảnh + Thiết kế', 'Video sản phẩm, Bài SEO'],
+    ['Người B', 'Host', 'Không', '', '', '', '']
+  ]);
+  assert.equal(people.length, 2);
+  assert.deepEqual([people[0].active, people[1].active], [true, false]);
+  assert.deepEqual([people[0].labels.doing, people[0].labels.done, people[0].labels.todo || ''], ['Đang dựng', 'Đã xuất', '']);
+  assert.deepEqual(people[0].outputs, ['Video', 'Chụp ảnh + Thiết kế']);
+  assert.deepEqual(people[0].wf, ['Video sản phẩm', 'Bài SEO']);
+
+  const wf = P.parseConfig('workflows', [['Mã', 'Tên quy trình', 'Hạng mục', 'Các bước'], ['x', 'Quy trình X', 'Video', 'A → B -> C']]);
+  assert.deepEqual(wf[0].steps, ['A', 'B', 'C']);
+
+  const kpi = P.parseConfig('kpi', [
+    ['Tháng (MM/YYYY)', 'Nhân viên', 'Loại việc', 'Thương hiệu', 'Mục tiêu'],
+    ['VD: 12/2026', 'Người A', 'Video', '', '9'],
+    ['12/2026', 'Người A', 'Video', 'Radieux', '10'],
+    ['Tháng 1/2027', 'Người A', '', '', '20'],
+    ['12/2026', 'Người B', '', '', '']
+  ], { year: 2026 });
+  assert.deepEqual(kpi.map(k => [k.m, k.p, k.target]), [['2026-12', 'Người A', 10], ['2027-01', 'Người A', 20]]);
+  assert.equal(P.monthKey('2026-3'), '2026-03');
+});
+
+test('cột "Thương hiệu" trong tab tháng và từ khóa từ CẤU HÌNH - Thương hiệu', () => {
+  const g = grid('Tháng 11', [
+    ['Nhân viên', 'Danh mục công việc', 'Chi tiết', 'Số lượng', 'Thương hiệu', 'T2'],
+    ['', '', '', '', '', '01/11'],
+    ['Minh Thư', 'Video', 'Quay video A', '1', 'Synergie', 'x'],
+    ['', '', 'Dựng video B', '', '', '']
+  ], [[2, 4, 0, 1]]);
+  const r = P.parseMonthSheet(g);
+  assert.deepEqual(r.tasks.map(t => [t.bs || '', t.d]), [['Synergie', [1]], ['', []]]);
+  const t0 = O.normTask(Object.assign({}, r.tasks[0]));
+  assert.equal(t0.b, 'synergie', 'cột Thương hiệu thắng từ khóa');
+
+  const fromCat = O.normTask({ p: 'A', c: 'Tân Phú Sơn', t: 'Research đối tác' });
+  assert.equal(fromCat.b, 'tps'); assert.equal(O.redetect(fromCat), false, 'hạng mục là tên thương hiệu → giữ khi đồng bộ lại');
+  const orig = O.BRANDS.map(b => Object.assign({}, b));
+  try {
+    const cfg = P.parseConfig('brands', [
+      ['Mã', 'Tên hiển thị', 'Màu (mã hex)', 'Từ khóa nhận diện'],
+      ['radieux', 'Radieux', '#e14b80', 'Radieux, SP Mới'],
+      ['moi', 'Brand Mới', 'xanh', 'Brand Mới, BM1']
+    ]);
+    O.setBrands(cfg);
+    assert.deepEqual(O.BRANDS.map(b => b.id), ['radieux', 'moi', 'chung'], 'luôn có "chung"');
+    assert.equal(O.BRANDS[1].color, '#8a93a6', 'màu sai → màu mặc định');
+    assert.equal(O.detectBrand('Video SP Mới'), 'radieux');
+    assert.equal(O.detectBrand('Post BM1 tháng 12'), 'moi');
+    assert.equal(O.brandFromName('Brand Mới'), 'moi');
+    const t = { t: 'Video SP Mới', c: 'Video', b: 'chung' };
+    assert.equal(O.redetect(t), true); assert.equal(t.b, 'radieux');
+    const m = { t: 'Video SP Mới', c: 'Video', b: 'moi', bm: true };
+    assert.equal(O.redetect(m), false, 'chọn tay thì giữ nguyên');
+  } finally {
+    O.setBrands(orig);
+  }
+  assert.equal(O.detectBrand('SRM DR+LAB'), 'drlab', 'khôi phục quy tắc mặc định');
+});

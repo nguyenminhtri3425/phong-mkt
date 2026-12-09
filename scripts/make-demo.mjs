@@ -74,7 +74,17 @@ const demo = {
       { month: 'THÁNG 11', date: '08/11/2026', product: 'Serum phục hồi Synergie (demo)', qty: 2, price: 890000, customer: 'Spa A (demo)' },
       { month: 'THÁNG 11', date: '21/11/2026', product: 'Kem dưỡng Radieux (demo)', qty: 1, price: 1250000, customer: 'Khách lẻ (demo)' },
       { month: 'THÁNG 12', date: '05/12/2026', product: 'Bộ peel Dr Lab (demo)', qty: 3, price: 1450000, customer: 'Clinic B (demo)' }
-    ].map((r) => ({ ...r, amount: r.qty * r.price, sheet: 'Hoa hồng DS (demo)' }))
+    ].map((r) => ({ ...r, amount: r.qty * r.price, sheet: 'Hoa hồng DS (demo)' })),
+    // Giống các tab "CẤU HÌNH - …" trên Sheet (ô trống → dùng mặc định)
+    config: {
+      people: [], brands: [], workflows: [],
+      kpi: [
+        { m: '2026-12', p: 'Sỹ Hoàng', type: '', brand: '', target: 20 },
+        { m: '2026-12', p: 'Sỹ Hoàng', type: 'Video', brand: '', target: 12 },
+        { m: '2026-12', p: 'Minh Thư', type: 'Livestream', brand: '', target: 8 },
+        { m: '2026-12', p: 'Ngọc Ngân', type: 'SEO', brand: '', target: 10 }
+      ]
+    }
   }
 };
 function kr(a) { return { label: a[0], prev: a[1], cur: a[2], kpi: a[3], grp: a[4] || '', cost: null, eff: '' }; }

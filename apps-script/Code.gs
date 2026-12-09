@@ -79,6 +79,7 @@ function apiApply(payload) { return JSON.stringify(apiApply_(JSON.parse(payload 
 function apiSyncFromSheet() { return JSON.stringify(apiSync_()); }
 
 function apiGetAll_() {
+  applyConfig_();
   var state = loadState_();
   if (!Object.keys(state.months).length) state = initState_();
   return { state: state, ref: { months: refMonths_(state) }, extra: extras_(), meta: meta_(state) };
@@ -88,6 +89,7 @@ function apiApply_(payload) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
+    applyConfig_();
     var state = loadState_();
     var before = JSON.parse(JSON.stringify(state));
     var ops = payload.ops || [];
@@ -107,6 +109,7 @@ function apiSync_() {
   lock.waitLock(30000);
   try {
     CacheService.getScriptCache().removeAll([CACHE_KEY + '_n', EXTRA_KEY]);
+    applyConfig_();
     var state = loadState_();
     if (!Object.keys(state.months).length) state = initState_();
     var report = { added: 0, updated: 0 };
@@ -212,19 +215,30 @@ function extras_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get(EXTRA_KEY);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* đọc lại */ } }
-  var out = { kpiYear: [], commission: [] };
+  var out = { kpiYear: [], commission: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
   ss_().getSheets().forEach(function (sh) {
     var name = sh.getName();
-    var isKpi = /kpi/i.test(name), isCom = /hoa\s*h[ồo]ng/i.test(name);
-    if (!isKpi && !isCom) return;
+    var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name);
+    var isKpi = !isCfg && /kpi/i.test(name), isCom = !isCfg && /hoa\s*h[ồo]ng/i.test(name);
+    if (!isKpi && !isCom && !isCfg) return;
     try {
       var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), Math.max(1, sh.getLastColumn())).getDisplayValues();
+      if (isCfg) {
+        var kind = /th[àa]nh\s*vi[êe]n|nh[âa]n\s*s[ựu]/i.test(name) ? 'people' : /th[ươ]+ng\s*hi[ệe]u/i.test(name) ? 'brands' : /quy\s*tr[ìi]nh/i.test(name) ? 'workflows' : /kpi/i.test(name) ? 'kpi' : null;
+        if (kind) out.config[kind] = out.config[kind].concat(SheetParser.parseConfig(kind, vals, { year: year_() }));
+        return;
+      }
       if (isKpi) { var blocks = SheetParser.parseKpiYear(vals); if (blocks.length) out.kpiYear.push({ sheet: name, blocks: blocks }); }
       if (isCom) out.commission = out.commission.concat(SheetParser.parseCommission(vals).map(function (r) { r.sheet = name; return r; }));
     } catch (e) { console.warn(name + ': ' + e); }
   });
   try { cache.put(EXTRA_KEY, JSON.stringify(out), 600); } catch (e) { /* quá lớn */ }
   return out;
+}
+
+/** Áp cấu hình thương hiệu (từ khóa nhận diện) trước khi chuẩn hóa task. */
+function applyConfig_() {
+  try { var b = extras_().config.brands; if (b && b.length) MktOps.setBrands(b); } catch (e) { console.warn('config: ' + e); }
 }
 
 /** Lần chạy đầu: lấy các tháng làm việc từ sheet. */
@@ -256,6 +270,8 @@ function mergeFromSheet_(list, parsed) {
     ['c', 'q', 'link', 'note'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
     if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && cur.src.indexOf('Sheet') === 0) { cur.d = p.d; changed = true; }
     if (cur.s === 'todo' && p.s !== 'todo') { cur.s = p.s; changed = true; }
+    if ((p.bs || '') !== (cur.bs || '')) { if (p.bs) cur.bs = p.bs; else delete cur.bs; changed = true; }
+    if (MktOps.redetect(cur)) changed = true; // cột "Thương hiệu" hoặc từ khóa mới; bỏ qua task đã chọn tay
     if (cur.row !== p.row) { cur.row = p.row; cur.src = p.src; changed = true; }
     if (changed) { cur.rev = (cur.rev || 0) + 1; updated++; }
   });

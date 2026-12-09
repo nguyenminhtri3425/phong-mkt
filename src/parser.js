@@ -93,7 +93,7 @@
     if (hdr < 0) throw new Error('Không thấy dòng header "Nhân viên" trong ' + grid.title);
 
     // 2) Cột theo tên header (Tháng 9, 10 có thêm cột LƯU Ý nên lệch 1 cột).
-    var col = { person: 0, cat: 1, task: 2, qty: 3, note: -1 };
+    var col = { person: 0, cat: 1, task: 2, qty: 3, note: -1, brand: -1 };
     var hrow = grid.rows[hdr] || [];
     for (var c = 0; c < Math.min(hrow.length, 10); c++) {
       var h = lower(hrow[c][0]);
@@ -101,6 +101,7 @@
       else if (h === 'chi tiết') col.task = c;
       else if (h === 'số lượng') col.qty = c;
       else if (h === 'lưu ý') col.note = c;
+      else if (/^(thương hiệu|brand)/.test(h)) col.brand = c;
     }
 
     // 3) Cột ngày: dòng ngay dưới header. Ưu tiên các ô có tháng = tháng của tab
@@ -109,7 +110,7 @@
     var dayRow = hdr + 1;
     var drow = grid.rows[dayRow] || [];
     var parsed = [];
-    for (c = col.task + 1; c < drow.length; c++) {
+    for (c = Math.max(col.task, col.brand, col.qty, col.note) + 1; c < drow.length; c++) {
       var pd = parseDayCell(drow[c][0]);
       if (pd && pd.d >= 1 && pd.d <= 31) parsed.push({ c: c, d: pd.d, m: pd.m });
     }
@@ -188,6 +189,7 @@
         if (lm) link = lm[1];
       }
       var note = col.note >= 0 ? norm(cell(grid, r, col.note)[0]) : '';
+      var bs = col.brand >= 0 ? norm(cell(grid, r, col.brand)[0]) : '';
 
       var task = {
         id: key + '-r' + (r + 1),
@@ -204,6 +206,7 @@
         inf: curInferred
       };
       if (note) task.note = note;
+      if (bs) task.bs = bs;
       tasks.push(task);
       void rowText;
     }
@@ -308,7 +311,62 @@
     return out;
   }
 
+  /* ---- Tab cấu hình "CẤU HÌNH - …" (người dùng tự điền) ---- */
+  function lowerNoSpace(v) { return String(v || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  /** Đọc bảng theo tiêu đề. spec: { key: /regex tiêu đề/ }. Header = dòng đầu tiên khớp từ 2 cột trở lên. */
+  function readTable(grid, spec) {
+    var keys = Object.keys(spec), h = -1, col = {}, r, c;
+    for (r = 0; r < Math.min(grid.length, 15) && h < 0; r++) {
+      var found = {};
+      for (c = 0; c < rowLen(grid, r); c++) { var t = lowerNoSpace(sv(grid, r, c)); keys.forEach(function (k) { if (found[k] == null && t && spec[k].test(t)) found[k] = c; }); }
+      if (Object.keys(found).length >= 2) { h = r; col = found; }
+    }
+    if (h < 0) return [];
+    var out = [];
+    for (r = h + 1; r < grid.length; r++) {
+      var o = {}, any = false;
+      keys.forEach(function (k) { o[k] = col[k] == null ? '' : sv(grid, r, col[k]); if (o[k]) any = true; });
+      if (any && !/^(vd|ví dụ)\b/i.test(o[keys[0]])) out.push(o);
+    }
+    return out;
+  }
+  function splitList(v, re) { return String(v || '').split(re || /[,;\n]+/).map(function (x) { return x.trim(); }).filter(String); }
+  /** "12/2026", "Tháng 12/2026", "T12/2026", "2026-12" → "2026-12" */
+  function monthKey(v, year) {
+    v = String(v || '').trim(); var m;
+    if ((m = /^(\d{4})-(\d{1,2})$/.exec(v))) return m[1] + '-' + ('0' + m[2]).slice(-2);
+    if ((m = /(\d{1,2})\s*[\/.\-]\s*(\d{4})/.exec(v))) return m[2] + '-' + ('0' + m[1]).slice(-2);
+    if ((m = /^(?:th[áa]ng|t)?\s*(\d{1,2})$/i.exec(v))) return (year || 2026) + '-' + ('0' + m[1]).slice(-2);
+    return null;
+  }
+  function yes(v) { return !/^(không|khong|no|0|nghỉ|nghi|false)$/i.test(String(v || '').trim()); }
+  function parseConfig(kind, grid, opts) {
+    opts = opts || {};
+    if (kind === 'people') return readTable(grid, {
+      name: /^(tên|họ tên|nhân viên)/, title: /^vị trí|^chức danh/, desc: /^mô tả/, active: /^(còn làm|hoạt động)/,
+      todo: /^nhãn.*chưa/, doing: /^nhãn.*đang/, review: /^nhãn.*duyệt/, wait: /^nhãn.*delay/, done: /^nhãn.*xong/,
+      outputs: /^đầu ra/, wf: /^mẫu quy trình|^quy trình/
+    }).filter(function (o) { return o.name; }).map(function (o) {
+      return { name: o.name, title: o.title, desc: o.desc, active: yes(o.active), labels: { todo: o.todo, doing: o.doing, review: o.review, wait: o.wait, done: o.done },
+        outputs: splitList(o.outputs), wf: splitList(o.wf) };
+    });
+    if (kind === 'brands') return readTable(grid, { id: /^mã/, name: /^tên/, short: /^viết tắt|^ký hiệu/, desc: /^mô tả|^ngành/, color: /^màu/, keywords: /^từ khóa/ })
+      .filter(function (o) { return o.id || o.name; }).map(function (o) {
+        return { id: (o.id || o.name).toLowerCase().replace(/[^a-z0-9]+/g, '') || o.name, name: o.name || o.id, short: o.short, desc: o.desc, color: o.color, keywords: splitList(o.keywords) };
+      });
+    if (kind === 'workflows') return readTable(grid, { id: /^mã/, name: /^tên/, cat: /^hạng mục|^danh mục/, steps: /^các bước|^bước/ })
+      .filter(function (o) { return o.name && o.steps; }).map(function (o) {
+        return { id: (o.id || o.name).toLowerCase().replace(/\s+/g, '-'), name: o.name, cat: o.cat || 'Khác', steps: splitList(o.steps, /\s*(?:→|->|>|;|\n)\s*/) };
+      });
+    if (kind === 'kpi') return readTable(grid, { month: /^tháng/, person: /^(nhân viên|tên|người)/, type: /^loại/, brand: /^thương hiệu/, target: /^mục tiêu|^kpi|^chỉ tiêu/ })
+      .map(function (o) { return { m: monthKey(o.month, opts.year), p: o.person, type: o.type, brand: o.brand, target: num(o.target) }; })
+      .filter(function (o) { return o.m && o.p && o.target != null; });
+    return [];
+  }
+
   var api = {
+    parseConfig: parseConfig,
+    monthKey: monthKey,
     parseKpiYear: parseKpiYear,
     parseCommission: parseCommission,
     parseMonthSheet: parseMonthSheet,

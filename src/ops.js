@@ -20,9 +20,57 @@
     ['drlab', /dr\s*[+.]?\s*lab|aya\s*peel|(^|[^\p{L}])aya([^\p{L}]|$)/iu],
     ['synergie', /synergie/iu]
   ];
+  var DEFAULT_RULES = BRAND_RULES.slice();
   function detectBrand(text) {
     for (var i = 0; i < BRAND_RULES.length; i++) if (BRAND_RULES[i][1].test(text || '')) return BRAND_RULES[i][0];
     return 'chung';
+  }
+  function kwRegex(list) {
+    var parts = list.map(function (k) { return String(k).trim(); }).filter(String).map(function (k) {
+      return k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
+    });
+    return parts.length ? new RegExp('(^|[^\\p{L}\\d])(' + parts.join('|') + ')(?=[^\\p{L}\\d]|$)', 'iu') : null;
+  }
+  /** Ô cột "Thương hiệu" trên sheet ("Radieux", "TPS", "dr lab"…) → mã thương hiệu. */
+  function brandFromName(v) {
+    var x = String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    if (!x) return null;
+    for (var i = 0; i < BRANDS.length; i++) {
+      var b = BRANDS[i];
+      if (x === b.id || x === b.name.toLowerCase() || x === String(b.short).toLowerCase()) return b.id;
+    }
+    if (/^(chung|nội bộ|homieskin|công ty)/.test(x)) return 'chung';
+    return detectBrand(x);
+  }
+  /**
+   * Cấu hình thương hiệu từ tab "CẤU HÌNH - Thương hiệu".
+   * list: [{ id, name, short, desc, color, keywords: [] }]. Mã trùng mặc định mà để trống từ khóa thì giữ quy tắc có sẵn.
+   */
+  function setBrands(list) {
+    if (!list || !list.length) return;
+    var defs = {}; BRANDS.forEach(function (b) { defs[b.id] = b; });
+    var rules = [], out = [];
+    list.forEach(function (c) {
+      var id = String(c.id || '').trim().toLowerCase(); if (!id) return;
+      var d = defs[id] || {};
+      out.push({ id: id, name: c.name || d.name || id, short: c.short || d.short || id.slice(0, 3).toUpperCase(), desc: c.desc || d.desc || '', color: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : (d.color || '#8a93a6') });
+      if (id === 'chung') return;
+      /* Từ khóa trên Sheet bổ sung cho quy tắc sẵn có (không thay thế), để không mất nhận diện cũ. */
+      var kw = kwRegex((c.keywords || []).concat([c.name || ''])), def = null;
+      DEFAULT_RULES.forEach(function (r) { if (r[0] === id) def = r[1]; });
+      var re = def && kw ? new RegExp(def.source + '|' + kw.source, 'iu') : (def || kw);
+      if (re) rules.push([id, re]);
+    });
+    if (!out.some(function (b) { return b.id === 'chung'; })) out.push(defs.chung || { id: 'chung', name: 'Chung / nội bộ', short: 'HS', desc: 'Việc chung của công ty', color: '#8a93a6' });
+    BRANDS.length = 0; out.forEach(function (b) { BRANDS.push(b); });
+    BRAND_RULES.length = 0; rules.forEach(function (r) { BRAND_RULES.push(r); });
+  }
+  /** Gán lại thương hiệu cho task chưa được người dùng chọn tay (bm). Trả về true nếu đổi. */
+  function redetect(t) {
+    if (t.bm) return false;
+    var nb = (t.bs && brandFromName(t.bs)) || detectBrand(t.t + ' ' + t.c);
+    if (nb === t.b) return false;
+    t.b = nb; return true;
   }
   var TYPES = {
     live: 'Livestream', event: 'Sự kiện', san: 'Sàn TMĐT', seo: 'SEO & Website', social: 'Facebook & Social',
@@ -52,6 +100,7 @@
     var c = String(t.c || '').replace(/\s+/g, ' ').trim();
     var brandFromCat = /^(t[âa]n ph[úu] s[ơo]n|homieskin|radieux|dr\s*\+?\s*lab|synergie)$/i.test(c);
     if (brandFromCat) {
+      if (!t.bs) t.bs = c; /* nhớ nguồn thương hiệu để redetect không làm mất */
       if (!t.b) t.b = /homieskin/i.test(c) ? 'chung' : detectBrand(c);
       c = TYPES[workType({ c: '', t: t.t })];
       if (c === 'Khác' && t.b !== 'chung') c = 'Khác';
@@ -66,7 +115,7 @@
     t = Object.assign({ p: 'Chưa ghi tên', c: 'Khác', t: '', q: null, d: [], s: 'todo', link: null, rec: false, src: '', inf: false }, t);
     if (STATUSES.indexOf(t.s) < 0) t.s = 'todo';
     t.c = normCat(t);
-    if (!t.b) t.b = detectBrand(t.t + ' ' + t.c);
+    if (!t.b) t.b = (t.bs && brandFromName(t.bs)) || detectBrand(t.t + ' ' + t.c);
     t.d = (t.d || []).map(Number).filter(function (x) { return x > 0; }).sort(function (a, b) { return a - b; });
     if (!t.pr) t.pr = 'med';
     if (!t.cm) t.cm = [];
@@ -129,7 +178,7 @@
   }
 
 
-  var api = { BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };
+  var api = { setBrands: setBrands, brandFromName: brandFromName, redetect: redetect, BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MktOps = api;
 })(this);
