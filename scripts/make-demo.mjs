@@ -88,5 +88,21 @@ const demo = {
   }
 };
 function kr(a) { return { label: a[0], prev: a[1], cur: a[2], kpi: a[3], grp: a[4] || '', cost: null, eff: '' }; }
+// Dự án mẫu nhiều tháng: tờ rơi Tân Phú Sơn 3 ngôn ngữ. Bản tiếng Việt xong ở tháng 11;
+// bản tiếng Anh, tiếng Trung đang chờ nội dung dịch.
+const PRJ = 'Tờ rơi Tân Phú Sơn';
+const prj = (key, i, p, t, s, d, extra = {}) => ({ id: `${key}-prj${i}`, p, c: 'Thiết kế', t, q: null, d, s, link: null, rec: false, src: 'Dữ liệu demo', inf: false, b: 'tps', prj: PRJ, pr: 'med', cm: [], hist: [], rev: 0,
+  ...(s === 'done' ? { dn: `${key}-${String(d[d.length - 1]).padStart(2, '0')}` } : {}), ...extra });
+demo.state.months['2026-11'].push(
+  prj('2026-11', 1, 'Ngọc Ngân', 'Viết nội dung tờ rơi tiếng Việt', 'done', [3, 4]),
+  prj('2026-11', 2, 'Minh Thư', 'Duyệt thông tin và hình ảnh tờ rơi tiếng Việt', 'done', [5]),
+  prj('2026-11', 3, 'Sỹ Hoàng', 'Thiết kế tờ rơi bản tiếng Việt', 'done', [6, 7, 10])
+);
+demo.state.months['2026-12'].push(
+  prj('2026-12', 1, 'Sỹ Hoàng', 'Thiết kế tờ rơi bản tiếng Anh', 'wait', [], { wo: 'Ngọc Ngân', wn: 'Gửi nội dung tờ rơi tiếng Anh' }),
+  prj('2026-12', 2, 'Sỹ Hoàng', 'Thiết kế tờ rơi bản tiếng Trung', 'wait', [], { wo: 'Minh Thư', wn: 'Gửi nội dung tờ rơi tiếng Trung' }),
+  prj('2026-12', 3, 'Ngọc Ngân', 'Dịch và gửi nội dung tờ rơi tiếng Anh cho Hoàng', 'todo', [10]),
+  prj('2026-12', 4, 'Minh Thư', 'Dịch và gửi nội dung tờ rơi tiếng Trung cho Hoàng', 'todo', [10])
+);
 writeFileSync(join(root, 'data', 'demo.json'), JSON.stringify(demo));
 console.log('demo.json:', Object.entries(demo.state.months).map(([k, v]) => `${k}=${v.length}`).join(', '));

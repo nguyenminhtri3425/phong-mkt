@@ -386,7 +386,7 @@
   function passText(t) {
     var q = S.f.q.trim().toLowerCase();
     if (!q) return true;
-    return (t.t + ' ' + t.c + ' ' + t.p + ' ' + brandOf(t).name + ' ' + (t.link || '') + ' ' + (t.rv || '')).toLowerCase().indexOf(q) >= 0;
+    return (t.t + ' ' + t.c + ' ' + t.p + ' ' + brandOf(t).name + ' ' + (t.link || '') + ' ' + (t.rv || '') + ' ' + (t.prj || '') + ' ' + (t.wn || '') + ' ' + (t.wo || '')).toLowerCase().indexOf(q) >= 0;
   }
   function passStatus(t, k) {
     var s = S.f.status;
@@ -859,7 +859,7 @@
       '<div class="grid role-grid">' + ROLE_PEOPLE.map(function (p) { return roleCard(p, k); }).join('') + '</div>';
     return stHtml + '<div class="grid row-2">' + daily + donutCard + '</div>' + roles +
       '<div class="grid row-3">' + brandSplitCard(k) + typeCard(k) + goalCard + '</div>' +
-      '<div class="grid row-2">' + table + feedCard + '</div>' + banner;
+      '<div class="grid row-2">' + table + feedCard + '</div>' + (S.f.brand ? historyCard(k) : '') + banner;
   }
 
   /* ---------- Khối dùng chung: thương hiệu, loại việc, vai trò ---------- */
@@ -959,8 +959,8 @@
       return '<li><span class="ic" style="background:' + s2.color + '22;color:' + s2.color + '">' + icon(a.to === 'done' ? 'tick' : 'bolt') + '</span><div style="min-width:0"><div class="tt">' + esc(a.t.t) + '</div><div class="ss">' + esc(a.txt) + '</div></div><div class="tm">' + esc(a.when) + '</div></li>';
     }).join('');
     var feedCard = '<div class="card"><div class="card-head"><div><h2>Cập nhật gần đây</h2><p>Lịch sử trạng thái của ' + esc(shortName(p)) + '</p></div></div>' + (feed ? '<ul class="feed">' + feed + '</ul>' : '<div class="empty">Chưa có cập nhật trong tháng.</div>') + '</div>';
-    return hero + tiles + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
-      '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>';
+    return hero + tiles + waitingCard(p) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
+      '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>' + historyCard(k);
   }
 
   /* ---------- Thương hiệu ---------- */
@@ -998,7 +998,9 @@
       '<div class="table-wrap"><table><thead><tr>' + (ro ? '' : '<th></th>') + '<th>Task</th><th class="hide-sm">Hạng mục</th><th>Người</th></tr></thead><tbody>' +
       un.map(function (t) { return '<tr>' + (ro ? '' : '<td><input type="checkbox" class="brand-cb" value="' + esc(t.id) + '" aria-label="Chọn ' + esc(t.t) + '"></td>') + '<td>' + esc(t.t) + '</td><td class="hide-sm">' + esc(t.c) + '</td><td>' + esc(shortName(t.p)) + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>' : '';
-    return '<div class="grid brand-grid">' + cards + '</div>' + matrix + unCard + trend;
+    var pj = projectCards(everyTask(true));
+    var pjCard = pj ? '<section class="card history" style="margin-top:16px"><div class="card-head"><div><h2>Dự án theo thương hiệu</h2><p>Gom các việc cùng dự án ở mọi tháng, kể cả việc đã xong và việc đang chờ người khác</p></div></div>' + pj + '</section>' : '';
+    return '<div class="grid brand-grid">' + cards + '</div>' + pjCard + matrix + unCard + trend;
   }
   function bulkBrand() {
     var ids = $$('.brand-cb').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -1042,6 +1044,86 @@
     return '<span class="pill s-' + t.s + '"><i class="sw" style="background:' + ST[t.s].color + '"></i>' + stL(t.s, t.p) + '</span>' + (late ? ' <span class="pill late">Trễ</span>' : '');
   }
 
+  /* ---------- Dự án, việc đang chờ và việc các tháng trước ---------- */
+  function isOpen(t) { return t.s !== 'done' && t.s !== 'cancel'; }
+  /** Mọi task ở mọi tháng (kèm tháng), có áp bộ lọc người/thương hiệu/tìm kiếm. */
+  function everyTask(useFilter) {
+    var out = [];
+    allKeys().forEach(function (k) {
+      tasksOf(k).forEach(function (t) {
+        if (useFilter && ((S.f.person && t.p !== S.f.person && t.wo !== S.f.person) || (S.f.brand && t.b !== S.f.brand) || !passText(t))) return;
+        out.push({ t: t, k: k });
+      });
+    });
+    return out;
+  }
+  function allProjects() {
+    var o = {}; everyTask(false).forEach(function (x) { if (x.t.prj) o[x.t.prj] = 1; });
+    return Object.keys(o).sort(function (a, b) { return a.localeCompare(b, 'vi'); });
+  }
+  function waitPill(t) {
+    return t.wo && isOpen(t) ? '<span class="pill waiton" title="Đang chờ ' + esc(t.wo) + '">' + icon('clock') + 'Chờ ' + esc(shortName(t.wo)) + (t.wn ? ': ' + esc(trunc(t.wn, 44)) : '') + '</span>' : '';
+  }
+  function prjPill(t) { return t.prj ? '<span class="pill prj">' + icon('flow') + esc(t.prj) + '</span>' : ''; }
+  /** Một dòng gọn cho task ở bất kỳ tháng nào; bấm để mở đúng tháng và sửa. */
+  function miniRow(x, showMonth) {
+    var t = x.t;
+    return '<li class="mini is-' + t.s + '"><button class="mini-btn" data-act="open-task" data-m="' + x.k + '" data-id="' + esc(t.id) + '">' +
+      '<i class="sw" style="background:' + ST[t.s].color + '" title="' + esc(stL(t.s, t.p)) + '"></i>' +
+      '<span class="mini-t">' + esc(t.t) + '</span>' +
+      '<span class="mini-m">' + esc(shortName(t.p)) + (showMonth ? ' · ' + monthLabel(x.k, true) : '') + ' · ' + esc(stL(t.s, t.p)) + '</span></button>' + waitPill(t) + '</li>';
+  }
+  /** Thẻ dự án: gom task có cùng "Dự án" ở mọi tháng. */
+  function projectCards(items) {
+    var g = {}, order = [];
+    items.forEach(function (x) { if (!x.t.prj) return; if (!g[x.t.prj]) { g[x.t.prj] = []; order.push(x.t.prj); } g[x.t.prj].push(x); });
+    if (!order.length) return '';
+    order.sort(function (a, b) {
+      var oa = g[a].filter(function (x) { return isOpen(x.t); }).length, ob = g[b].filter(function (x) { return isOpen(x.t); }).length;
+      return (ob > 0) - (oa > 0) || a.localeCompare(b, 'vi');
+    });
+    return '<div class="grid prj-grid">' + order.map(function (name) {
+      var l = g[name].slice().sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : (a.t.d[0] || 99) - (b.t.d[0] || 99); });
+      var act = l.filter(function (x) { return x.t.s !== 'cancel'; }), done = act.filter(function (x) { return x.t.s === 'done'; }).length;
+      var waits = l.filter(function (x) { return x.t.wo && isOpen(x.t); });
+      var b = brandOf(l[0].t);
+      return '<div class="card prj-card" style="--bc:' + b.color + '"><div class="prj-head"><div><b>' + esc(name) + '</b><span>' + esc(b.id === 'chung' ? 'Chung' : b.name) + ' · ' + done + '/' + act.length + ' xong' + (waits.length ? ' · <em>' + waits.length + ' đang chờ</em>' : '') + '</span></div><span class="pc">' + pct(done, act.length) + '%</span></div>' +
+        '<div class="bar"><i style="width:' + pct(done, act.length) + '%;background:var(--bc)"></i></div>' +
+        '<ul class="mini-list">' + l.map(function (x) { return miniRow(x, true); }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+  }
+  /** Dự án + việc các tháng trước, theo bộ lọc thương hiệu/người đang chọn. */
+  function historyCard(k) {
+    var items = everyTask(true);
+    var prj = projectCards(items);
+    var earlier = items.filter(function (x) { return x.k < k && !x.t.prj; });
+    var byM = {}; earlier.forEach(function (x) { (byM[x.k] = byM[x.k] || []).push(x); });
+    var months = Object.keys(byM).sort().reverse();
+    var who = [S.f.brand ? BRAND[S.f.brand].name : '', S.f.person ? shortName(S.f.person) : ''].filter(String).join(' · ') || 'cả team';
+    var hist = months.map(function (m, i) {
+      var l = byM[m], dn = l.filter(function (x) { return x.t.s === 'done'; }).length, op = l.filter(function (x) { return isOpen(x.t); }).length;
+      l.sort(function (a, b) { return isOpen(b.t) - isOpen(a.t); });
+      return '<details class="hist-m"' + (i === 0 ? ' open' : '') + '><summary><b>' + monthLabel(m) + '</b><span>' + l.length + ' việc · ' + dn + ' xong' + (op ? ' · ' + op + ' chưa xong' : '') + '</span></summary>' +
+        '<ul class="mini-list">' + l.slice(0, 40).map(function (x) { return miniRow(x, false); }).join('') + '</ul>' +
+        (l.length > 40 ? '<button class="link" data-act="goto-month" data-m="' + m + '">Xem đủ ' + l.length + ' việc của ' + monthLabel(m, true) + '</button>' : '') + '</details>';
+    }).join('');
+    if (!prj && !hist) return '';
+    return '<section class="card history"><div class="card-head"><div><h2>Dự án &amp; việc trước đó</h2><p>' + esc(who) + ': việc đã làm ở các tháng trước, kể cả việc đã xong, và việc đang chờ người khác. Bấm một việc để mở.</p></div></div>' +
+      (prj ? '<h3 class="sub-h">Dự án</h3>' + prj : '') +
+      (hist ? '<h3 class="sub-h">Các tháng trước</h3>' + hist : '') + '</section>';
+  }
+  /** Việc người khác đang chờ p, và việc p đang chờ người khác. */
+  function waitingCard(p) {
+    var all = everyTask(false).filter(function (x) { return x.t.wo && isOpen(x.t); });
+    var forMe = all.filter(function (x) { return x.t.wo === p; }), mine = all.filter(function (x) { return x.t.p === p; });
+    if (!forMe.length && !mine.length) return '';
+    return '<div class="card waiting"><div class="card-head"><div><h2>Việc đang chờ</h2><p>Ai đang chờ ai, ở mọi tháng</p></div></div>' +
+      (forMe.length ? '<h3 class="sub-h warn">Người khác đang chờ ' + esc(shortName(p)) + ' (' + forMe.length + ')</h3><ul class="mini-list">' + forMe.map(function (x) {
+        return '<li class="mini"><button class="mini-btn" data-act="open-task" data-m="' + x.k + '" data-id="' + esc(x.t.id) + '"><i class="sw" style="background:' + ST[x.t.s].color + '"></i><span class="mini-t">' + esc(x.t.wn || x.t.t) + '</span><span class="mini-m">' + esc(shortName(x.t.p)) + ' cần để làm: ' + esc(trunc(x.t.t, 50)) + ' · ' + monthLabel(x.k, true) + '</span></button></li>';
+      }).join('') + '</ul>' : '') +
+      (mine.length ? '<h3 class="sub-h">' + esc(shortName(p)) + ' đang chờ người khác (' + mine.length + ')</h3><ul class="mini-list">' + mine.map(function (x) { return miniRow(x, true); }).join('') + '</ul>' : '') + '</div>';
+  }
+
   /* ---------- Checklist ---------- */
   function viewChecklist() {
     var k = S.month, ro = !isWorking(k);
@@ -1054,7 +1136,8 @@
       '<div class="seg" role="group" aria-label="Nhóm theo"><button data-act="group" data-g="person" aria-pressed="' + (S.group === 'person') + '">Theo người</button><button data-act="group" data-g="brand" aria-pressed="' + (S.group === 'brand') + '">Thương hiệu</button><button data-act="group" data-g="cat" aria-pressed="' + (S.group === 'cat') + '">Hạng mục</button></div>' +
       '<span style="margin-left:auto;color:var(--ink-3);font-size:13px">' + list.length + ' task</span>' +
       '<button class="btn sm" data-act="export">' + icon('download') + 'Xuất CSV</button></div>';
-    if (!list.length) return toolbar + '<div class="card empty">Không có task nào khớp bộ lọc.' + (ro ? '' : '<br><br><button class="btn primary" data-act="add">' + icon('plus') + 'Thêm task</button>') + '</div>';
+    var hc = S.f.brand || S.f.person ? historyCard(k) : '';
+    if (!list.length) return toolbar + '<div class="card empty">Không có task nào khớp bộ lọc trong ' + monthLabel(k) + '.' + (ro ? '' : '<br><br><button class="btn primary" data-act="add">' + icon('plus') + 'Thêm task</button>') + '</div>' + hc;
     var groups = {}, order = [];
     list.forEach(function (t) { var g = S.group === 'cat' ? t.c : S.group === 'brand' ? t.b : t.p; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(t); });
     if (S.group === 'person') { var po = peopleOf(k); order.sort(function (a, b) { return po.indexOf(a) - po.indexOf(b); }); }
@@ -1065,7 +1148,7 @@
       return '<section class="card group"><div class="group-head">' + (S.group === 'person' ? avatar(g, 'sm') : S.group === 'brand' ? '<span class="bmark sm" style="--bc:' + BRAND[g].color + '">' + esc(BRAND[g].short) + '</span>' : '<span class="pill cat">' + icon('flow') + '</span>') + '<b>' + esc(S.group === 'brand' ? BRAND[g].name : g) + (S.group === 'person' && ROLES[g] ? ' <small class="role-tag">' + esc(ROLES[g].title) + '</small>' : '') + '</b><span class="cnt">' + l.length + ' task · ' + c.done + ' xong' + (c.late ? ' · <span style="color:var(--st-cancel)">' + c.late + ' trễ</span>' : '') + '</span>' +
         '<div class="bar stack">' + STATUSES.map(function (s) { return c[s] ? '<i style="width:' + (c[s] / c.total * 100) + '%;background:' + ST[s].color + '" title="' + stL(s) + ': ' + c[s] + '"></i>' : ''; }).join('') + '</div><span class="pc">' + c.pct + '%</span></div>' +
         l.map(function (t) { return taskRow(t, k, ro); }).join('') + '</section>';
-    }).join('');
+    }).join('') + hc;
   }
   function taskRow(t, k, ro) {
     var late = isLate(t, k);
@@ -1079,6 +1162,8 @@
     if (t.due) meta.push('Hạn: ' + t.due + '/' + parseKey(k).m);
     if (t.rv) meta.push('Duyệt: ' + esc(t.rv));
     if (t.step) meta.push('<span class="pill cat">' + esc(t.step) + '</span>');
+    if (t.prj) meta.push(prjPill(t));
+    if (t.wo && isOpen(t)) meta.push(waitPill(t));
     if (late) meta.push('<span class="pill late">Trễ hạn</span>');
     if (t.link) meta.push('<a href="' + esc(t.link) + '" target="_blank" rel="noopener">' + 'Link ↗</a>');
     if (t.cm && t.cm.length) meta.push(t.cm.length + ' ghi chú');
@@ -1102,7 +1187,7 @@
       return '<div class="kcol" data-drop-st="' + s + '"><div class="kcol-head"><i class="sw" style="background:' + ST[s].color + '"></i>' + stL(s) + '<span class="n">' + l.length + '</span></div>' +
         l.map(function (t) {
           return '<div class="kcard" style="--c:' + ST[s].color + '" draggable="' + (!ro) + '" data-drag-id="' + esc(t.id) + '"><div class="tt" data-act="edit" data-id="' + esc(t.id) + '">' + esc(t.t) + (t.inf ? ' <span class="inf-mark">*</span>' : '') + '</div>' +
-            '<div class="mm">' + avatar(t.p, 'xs') + '<span>' + esc(shortName(t.p)) + '</span>' + brandPill(t) + (t.d.length ? '<span>· Ngày ' + esc(fmtDays(t.d)) + '</span>' : '') + (isLate(t, k) ? '<span class="pill late">Trễ</span>' : '') + (t.pr === 'high' ? '<span class="pill pr-high">Cao</span>' : '') + '</div>' +
+            '<div class="mm">' + avatar(t.p, 'xs') + '<span>' + esc(shortName(t.p)) + '</span>' + brandPill(t) + (t.d.length ? '<span>· Ngày ' + esc(fmtDays(t.d)) + '</span>' : '') + (isLate(t, k) ? '<span class="pill late">Trễ</span>' : '') + (t.pr === 'high' ? '<span class="pill pr-high">Cao</span>' : '') + '</div>' + (t.wo && isOpen(t) ? '<div class="mm">' + waitPill(t) + '</div>' : '') +
             (ro ? '' : '<select class="st-select s-' + s + '" data-act="status" data-id="' + esc(t.id) + '" aria-label="Trạng thái">' + STATUSES.map(function (x) { return '<option value="' + x + '"' + (x === s ? ' selected' : '') + '>' + stL(x, t.p) + '</option>'; }).join('') + '</select>') + '</div>';
         }).join('') + (l.length ? '' : '<div class="empty" style="padding:14px 4px;font-size:12px">Kéo task vào đây</div>') + '</div>';
     }).join('') + '</div>';
@@ -1258,6 +1343,9 @@
       '<div class="field"><span>Trạng thái</span><select name="s"' + (ro ? ' disabled' : '') + '>' + STATUSES.map(function (s) { return opt(s, stL(s, t.p), s === t.s); }).join('') + '</select></div></div>' +
       '<div class="row2"><div class="field"><span>Thương hiệu</span><select name="b"' + (ro ? ' disabled' : '') + '>' + opt('', 'Tự nhận diện theo tên task', !t.b) + BRANDS.map(function (b) { return opt(b.id, b.name + ' · ' + b.desc, b.id === t.b); }).join('') + '</select></div>' +
       '<div class="field"><span>Ưu tiên</span><select name="pr"' + (ro ? ' disabled' : '') + '>' + Object.keys(PRIORITY).map(function (p) { return opt(p, PRIORITY[p], p === t.pr); }).join('') + '</select></div></div>' +
+      '<div class="field"><span>Dự án / chiến dịch</span><input name="prj" list="prj-list" value="' + esc(t.prj || '') + '" placeholder="VD: Tờ rơi Tân Phú Sơn"' + (ro ? ' disabled' : '') + '><datalist id="prj-list">' + allProjects().map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist><small>Các việc cùng dự án (ở mọi tháng) được gom lại trong mục “Dự án &amp; việc trước đó”.</small></div>' +
+      '<div class="row2"><div class="field"><span>Đang chờ ai</span><select name="wo"' + (ro ? ' disabled' : '') + '>' + opt('', 'Không chờ ai', !t.wo) + allPeople().map(function (p) { return opt(p, p, p === t.wo); }).join('') + '</select></div>' +
+      '<div class="field"><span>Chờ việc gì</span><input name="wn" value="' + esc(t.wn || '') + '" placeholder="VD: gửi nội dung tiếng Anh"' + (ro ? ' disabled' : '') + '></div></div>' +
       '<div class="row2"><div class="field"><span>Hạn chót (ngày)</span><input name="due" type="number" min="1" max="' + dim + '" value="' + esc(t.due || '') + '" placeholder="VD: 20"' + (ro ? ' disabled' : '') + '></div>' +
       '<div class="field"><span>Người duyệt</span><input name="rv" list="ppl-list" value="' + esc(t.rv || '') + '" placeholder="Dùng cho trạng thái Chờ duyệt"' + (ro ? ' disabled' : '') + '><datalist id="ppl-list">' + allPeople().map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist></div></div>' +
       '<div class="row2"><div class="field"><span>Số lượng</span><input name="q" type="number" min="0" step="any" value="' + esc(t.q == null ? '' : t.q) + '"' + (ro ? ' disabled' : '') + '></div>' +
@@ -1285,7 +1373,7 @@
         if (due && (due < 1 || due > dim)) { $('#d-err', form).textContent = 'Hạn chót phải từ 1 đến ' + dim; return; }
         var n = clone(t);
         var oldS = t.s;
-        Object.assign(n, { t: name, p: form.p.value, b: form.b.value || (n.bs && OPS.brandFromName(n.bs)) || detectBrand(name + ' ' + form.c.value), bm: !!form.b.value, c: form.c.value.trim() || 'Khác', d: pd.days, s: form.s.value, pr: form.pr.value, due: due, rv: form.rv.value.trim() || null, q: form.q.value === '' ? null : +form.q.value, link: form.link.value.trim() || null, rec: form.rec.checked });
+        Object.assign(n, { t: name, p: form.p.value, b: form.b.value || (n.bs && OPS.brandFromName(n.bs)) || detectBrand(name + ' ' + form.c.value), bm: !!form.b.value, c: form.c.value.trim() || 'Khác', d: pd.days, s: form.s.value, pr: form.pr.value, due: due, rv: form.rv.value.trim() || null, q: form.q.value === '' ? null : +form.q.value, link: form.link.value.trim() || null, rec: form.rec.checked, prj: form.prj.value.trim() || null, wo: form.wo.value || null, wn: form.wo.value ? (form.wn.value.trim() || null) : null });
         if (n.p !== t.p) n.inf = false;
         if (n.s !== oldS && !isNew) { n.hist = (n.hist || []).concat([{ at: new Date().toISOString(), f: oldS, to: n.s, by: S.me || undefined }]); if (n.s === 'done') n.dn = todayISO(); else delete n.dn; }
         if (form.cm && form.cm.value.trim()) n.cm = (n.cm || []).concat([{ at: stamp(), by: S.me || null, text: form.cm.value.trim() }]);
@@ -1467,6 +1555,7 @@
       case 'tick': var t = findTask(id); if (t) setStatus(id, t.s === 'done' ? 'doing' : 'done'); break;
       case 'menu': e.stopPropagation(); el.nextElementSibling.classList.toggle('open'); break;
       case 'edit': taskDialog(id); break;
+      case 'open-task': if (S.month !== el.getAttribute('data-m')) { S.month = el.getAttribute('data-m'); S.f.day = null; render(); } taskDialog(id); break;
       case 'dup': duplicateTask(id); break;
       case 'del': var td = findTask(id); if (td && confirm('Xóa task “' + td.t + '”?')) removeTask(id); break;
       case 'add': taskDialog(null); break;

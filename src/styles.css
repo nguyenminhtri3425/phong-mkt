@@ -551,3 +551,35 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
   .sidebar, .topbar, .mobile-nav, .head-right, .task-actions { display: none !important; }
   .app { grid-template-columns: 1fr; }
 }
+
+/* ---------- Dự án, việc đang chờ, việc các tháng trước ---------- */
+.pill.waiton { background: light-dark(#fff1dc, #3a2a12); color: light-dark(#9a5200, #ffb85c); white-space: normal; text-align: left; }
+.pill.prj { background: var(--tint-purple); color: light-dark(#5b3fc4, #b9a5ff); }
+.pill svg { width: 12px; height: 12px; flex: none; }
+.history { margin-top: 16px; }
+.sub-h { margin: 14px 0 8px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.sub-h:first-of-type { margin-top: 4px; }
+.sub-h.warn { color: light-dark(#9a5200, #ffb85c); }
+.prj-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; }
+.prj-card { box-shadow: none; border-top: 3px solid var(--bc); padding: 14px; }
+.prj-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; }
+.prj-head b { display: block; font-size: 14px; }
+.prj-head span { font-size: 12px; color: var(--ink-3); }
+.prj-head em { font-style: normal; color: light-dark(#9a5200, #ffb85c); font-weight: 600; }
+.prj-head .pc { margin-left: auto; font-weight: 800; font-size: 15px; color: var(--ink); }
+.mini-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.mini { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.mini:first-child { border-top: 0; }
+.mini-btn { flex: 1 1 220px; display: grid; grid-template-columns: 10px minmax(0, 1fr); column-gap: 8px; align-items: center; text-align: left; border: 0; background: none; padding: 4px; border-radius: 8px; color: inherit; min-height: 36px; }
+.mini-btn:hover { background: var(--card-2); }
+.mini-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.mini-btn .sw { width: 10px; height: 10px; border-radius: 50%; }
+.mini-t { font-size: 13px; font-weight: 550; }
+.mini-m { grid-column: 2; font-size: 12px; color: var(--ink-3); }
+.mini.is-done .mini-t { color: var(--ink-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-3) 60%, transparent); }
+.mini .pill.waiton { margin-left: 22px; }
+.hist-m { border-top: 1px solid var(--line); padding: 8px 0; }
+.hist-m summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 6px 4px; min-height: 36px; border-radius: 8px; }
+.hist-m summary:hover { background: var(--card-2); }
+.hist-m summary span { font-size: 12px; color: var(--ink-3); }
+.waiting { margin-bottom: 16px; border-left: 4px solid var(--st-wait); }
