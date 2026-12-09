@@ -1,0 +1,9 @@
+node_modules/
+dist/
+# Dữ liệu thật trích từ Google Sheet nội bộ: không đưa lên git
+data/snapshot.json
+# Thông tin đăng nhập clasp
+.clasp.json
+.clasprc.json
+*.log
+.DS_Store
