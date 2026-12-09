@@ -90,6 +90,8 @@ Cách làm bằng dòng lệnh (tùy chọn): cài [clasp](https://github.com/go
 
 ### Các tab cấu hình trên Sheet
 
+**Team chỉ cần cập nhật các tab tháng như bình thường.** Dashboard tự suy ra phần còn lại: người phụ trách, thương hiệu (theo từ khóa), dự án (gom việc cùng thương hiệu và cùng loại ấn phẩm như tờ rơi/brochure, profile, POSM, website, bao bì, workshop qua mọi tháng), việc đang chờ (tên việc hoặc cột LƯU Ý có “chờ Ngân …”) và mục tiêu tháng (trung bình 3 tháng gần nhất khi tab KPI tháng không có dòng). Các tab cấu hình bên dưới chỉ để ghi đè khi muốn.
+
 Tab `HƯỚNG DẪN DASHBOARD` trong Sheet tóm tắt cách điền. Các tab có tên bắt đầu bằng `CẤU HÌNH -` được đọc theo **tiêu đề cột** (đổi thứ tự cột vẫn đọc được). Dòng 1 là hướng dẫn, tiêu đề ở dòng 3. Dòng bắt đầu bằng `VD:` là ví dụ và bị bỏ qua. Ô để trống thì dashboard dùng giá trị mặc định trong code.
 
 | Tab | Ai điền | Nội dung |
