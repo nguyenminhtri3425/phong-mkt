@@ -369,7 +369,7 @@
       var day = parseDayCell(o.date), m = monthKey(o.month, opts.year) || (day ? (opts.year || 2026) + '-' + ('0' + day.m).slice(-2) : null);
       if (!m || !o.person) return null;
       var st = String(o.status || '').toLowerCase();
-      var s = /hủy|huỷ/.test(st) ? 'cancel' : /đã|xong|done|đăng|^up/.test(st) ? 'done' : /chờ|delay|hoãn|pending|tạm dừng/.test(st) ? 'wait' : /duyệt/.test(st) ? 'review' : /đang/.test(st) ? 'doing' : st ? 'todo' : (o.link ? 'done' : 'todo');
+      var s = /hủy|huỷ/.test(st) ? 'cancel' : /^(đang )?chờ|pending|tạm dừng|hoãn/.test(st) ? 'wait' : /đã|xong|done|đăng|^up/.test(st) ? 'done' : /chờ|delay|hoãn|pending|tạm dừng/.test(st) ? 'wait' : /duyệt/.test(st) ? 'review' : /đang/.test(st) ? 'doing' : st ? 'todo' : (o.link ? 'done' : 'todo');
       var t = { id: m + '-o' + o._r, p: o.person, c: o.type || 'Khác', t: o.title || ((o.type || 'Việc') + (o.brand ? ' ' + o.brand : '') + (o.date ? ' ' + o.date : '')),
         q: null, d: day && +m.slice(5) === day.m ? [day.d] : [], s: s, link: /^https?:\/\//i.test(o.link || '') ? o.link : null, rec: false,
         src: 'Tab ĐẦU RA · dòng ' + o._r, inf: false, row: null };
