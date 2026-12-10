@@ -181,12 +181,20 @@
   var STOP = ' va la lam cho cua cac len gui toan bo san pham mot nhung voi thang tuan the tu tren gi ', WEAK = ' video shopee tiktok seo facebook bai fanpage ';
   function words(x) {
     return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
-      .replace(/shoppe/g, 'shopee').replace(/hieu qua/g, 'hieuqua').replace(/tien do/g, 'tiendo').replace(/sua rua mat|cleanser|foam/g, 'srm').replace(/\b(up|post)\b/g, 'dang')
+      .replace(/shoppe/g, 'shopee').replace(/hieu qua/g, 'hieuqua').replace(/tien do/g, 'tiendo').replace(/sua rua mat|cleanser|foam/g, 'srm').replace(/\b(up|post)\b/g, 'dang').replace(/catalog(ue)?\b/g, 'cat')
       .split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && !/^\d+$/.test(w) && STOP.indexOf(' ' + w + ' ') < 0; });
   }
+  /** Chữ trong tên thương hiệu (Tân Phú Sơn, Dr+ Lab…): cả tên chỉ tính 0,5 điểm (yếu), để “Tân Phú Sơn” không lấn át nội dung việc. */
+  function brandWords() {
+    var o = {};
+    BRANDS.forEach(function (b) { words(b.name + ' ' + b.short + ' ' + b.id).forEach(function (w) { o[w] = 1; }); });
+    ['tps', 'homieskin', 'hs', 'radieux', 'drlab', 'synergies'].forEach(function (w) { o[w] = 1; });
+    return o;
+  }
   function overlap(a, b, weakOk) {
-    var strong = 0, sc = 0;
+    var strong = 0, sc = 0, bw = brandWords(), bHit = 0;
     a.forEach(function (w) {
+      if (bw[w]) { if (!bHit && b.indexOf(w) >= 0) { bHit = 1; sc += 0.5; } return; }
       var hit = b.some(function (v) { return v === w || (w.length >= 5 && v.length >= 5 && (w.indexOf(v) === 0 || v.indexOf(w) === 0)); });
       if (!hit) return;
       if (WEAK.indexOf(' ' + w + ' ') >= 0) sc += 0.5; else { sc += 1; strong++; }

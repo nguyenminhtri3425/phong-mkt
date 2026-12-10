@@ -68,3 +68,9 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Tên thương hiệu viết đúng: **RadieuX+** và **Dr+ Lab**. Từ khóa cũ ("Radieux", "Dr Lab") vẫn được nhận.
 - Biểu tượng người: Hoàng = bảng clapper (video editor), Thư = micro, Ngân = cây bút.
 - Viết tắt hay gặp: HS = HomieSkin (công ty); TPS = Tân Phú Sơn; GCB = giấy công bố (làm với agency pháp lý); BS = bác sĩ (chương trình bác sĩ review sản phẩm); SRM = sữa rửa mặt.
+
+## Ghép ĐẦU RA với tab tháng
+
+- Tên thương hiệu trong nội dung (Tân Phú Sơn, Dr+ Lab…) chỉ tính điểm yếu khi ghép, vì thương hiệu đã được so riêng. Trước đây “Ảnh sản phẩm cá Tân Phú Sơn” bị ghép nhầm vào “Ghé Tân Phú Sơn chụp ảnh phát quà” chỉ vì trùng chữ Tân Phú Sơn.
+- “Catalogue” được hiểu là “CAT”.
+- Hoàng tháng 11–12 (10/12/2026): việc tháng 11 có ngày đều Đã xong; việc tháng 12 là Kế hoạch theo ngày Hoàng báo.

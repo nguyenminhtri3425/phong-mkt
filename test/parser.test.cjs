@@ -380,3 +380,15 @@ test('CẤU HÌNH - Thành viên: cột Ảnh đại diện (link Drive)', () =>
   assert.equal(r[0].photo.id, '1AbCdEfGhIjKlMnOpQrStUvWxYz012345');
   assert.equal(r[1].photo, null);
 });
+
+test('ĐẦU RA: tên thương hiệu (Tân Phú Sơn) không lấn át nội dung khi ghép việc', () => {
+  const S = (id, c, t) => ({ id, p: 'Sỹ Hoàng', c, t, q: null, d: [], s: 'todo', src: 'Sheet Tháng 11 · dòng ' + id });
+  const list = [S('a', 'Chụp Ảnh', 'Chụp ảnh sản phẩm cá tra Tân Phú Sơn'), S('b', 'Khác', 'Ghé Tân Phú Sơn chụp ảnh phát quà'), S('c', 'Khác', 'In tờ rơi, CAT sản phẩm'), S('d', 'Khác', 'Ghé Tân Phú Sơn lấy thông tin')];
+  const o = (t, c, bs) => ({ id: 'o' + t, p: 'Sỹ Hoàng', c, t, bs, d: [], s: 'done', src: 'ĐẦU RA' });
+  const r = O.attachOutputs(list, [o('Ảnh sản phẩm cá Tân Phú Sơn', 'Chụp ảnh', 'Tân Phú Sơn'), o('Quay chụp phát quà Tân Phú Sơn 22/11', 'Chụp ảnh', 'Tân Phú Sơn'), o('Cập nhật thông tin và in Catalogue', 'Thiết kế')]);
+  const outs = id => (r.find(t => t.id === id).outs || []).map(x => x.t);
+  assert.deepEqual(outs('a'), ['Ảnh sản phẩm cá Tân Phú Sơn']);
+  assert.deepEqual(outs('b'), ['Quay chụp phát quà Tân Phú Sơn 22/11']);
+  assert.deepEqual(outs('c'), ['Cập nhật thông tin và in Catalogue']);
+  assert.deepEqual(outs('d'), []);
+});
