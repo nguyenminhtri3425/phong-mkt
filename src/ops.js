@@ -233,7 +233,13 @@
       var n = function (st) { return t.outs.filter(function (x) { return x.s === st; }).length; }, done = n('done');
       t.s = done >= (t.q || 1) ? 'done' : (done || n('doing')) ? 'doing' : n('wait') ? 'wait' : n('review') ? 'review' : t.s;
     });
-    extra.forEach(function (o) { o.chk = 'missing'; });
+    var post = function (x) { var w = workType(norm(x)); return w === 'seo' || w === 'social'; };
+    extra.forEach(function (o) { o.chk = 'missing'; if (o.s === 'done' && !o.link && post(o)) o.noLink = 1; });
+    list.forEach(function (t) {
+      if (!t.outs) return;
+      var n = t.outs.filter(function (x) { return x.s === 'done' && !x.link && post({ c: t.c, t: x.t, p: t.p }); }).length;
+      if (n) t.noLink = n;
+    });
     list.forEach(function (t) {
       if (!t.outs || !t.q) return;
       if (t.qSheet || t.outs.length < t.q) t.chk = 'diff';

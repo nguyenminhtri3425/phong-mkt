@@ -331,7 +331,7 @@ test('ĐẦU RA cancel row lowers an over-counted quantity', () => {
   const t = { id: 'f', p: 'Ngọc Ngân', c: 'Facebook & Social', t: 'Viết bài đăng facebook', bs: 'Tân Phú Sơn', q: 3, d: [], s: 'todo', src: 'Sheet Tháng 11 · dòng 133' };
   const o = (x, s) => ({ id: 'o' + x, p: 'Ngọc Ngân', c: 'Facebook', t: 'Bài fanpage Tân Phú Sơn ' + x, bs: 'Tân Phú Sơn', d: [], s, src: 'ĐẦU RA' });
   const r = O.attachOutputs([t], [o('20/11', 'done'), o('27/11', 'done'), o('thứ 3', 'cancel')]);
-  assert.equal(r.length, 1); assert.equal(r[0].q, 2); assert.equal(r[0].qSheet, 3); assert.equal(r[0].outs.length, 2); assert.equal(r[0].s, 'done'); assert.equal(r[0].chk, 'diff');
+  assert.equal(r.length, 1); assert.equal(r[0].q, 2); assert.equal(r[0].qSheet, 3); assert.equal(r[0].outs.length, 2); assert.equal(r[0].s, 'done'); assert.equal(r[0].chk, 'diff'); assert.equal(r[0].noLink, 2);
 });
 
 test('ĐẦU RA status: "Chờ đăng" is waiting, not done', () => {

@@ -1204,6 +1204,7 @@
     if (prjOf(t)) meta.push(prjPill(t));
     if (isOpen(t) && waitOf(t)) meta.push(waitPill(t));
     if (late) meta.push('<span class="pill late">Trễ hạn</span>');
+    if (t.noLink) meta.push('<span class="pill chk" title="Bài đã đăng nhưng chưa có link ở tab ĐẦU RA: cần cập nhật link">Thiếu link' + (t.noLink > 1 ? ' ' + t.noLink + ' bài' : '') + '</span>');
     if (t.chk === 'missing') meta.push('<span class="pill chk" title="Việc này có ở tab ĐẦU RA nhưng chưa có trong tab tháng: nhắc người phụ trách bổ sung báo cáo">Chưa có trong báo cáo tháng</span>');
     else if (t.chk === 'diff') meta.push('<span class="pill chk" title="Số lượng trong tab tháng khác với số bài đối chiếu ở tab ĐẦU RA">Tab tháng ghi ' + (t.qSheet || t.q) + ', đối chiếu ' + (t.outs ? t.outs.length : 0) + '</span>');
     if (t.outs && t.outs.length) {

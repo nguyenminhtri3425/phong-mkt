@@ -861,7 +861,13 @@ window.MKT_CONFIG = Object.assign({
       var n = function (st) { return t.outs.filter(function (x) { return x.s === st; }).length; }, done = n('done');
       t.s = done >= (t.q || 1) ? 'done' : (done || n('doing')) ? 'doing' : n('wait') ? 'wait' : n('review') ? 'review' : t.s;
     });
-    extra.forEach(function (o) { o.chk = 'missing'; });
+    var post = function (x) { var w = workType(norm(x)); return w === 'seo' || w === 'social'; };
+    extra.forEach(function (o) { o.chk = 'missing'; if (o.s === 'done' && !o.link && post(o)) o.noLink = 1; });
+    list.forEach(function (t) {
+      if (!t.outs) return;
+      var n = t.outs.filter(function (x) { return x.s === 'done' && !x.link && post({ c: t.c, t: x.t, p: t.p }); }).length;
+      if (n) t.noLink = n;
+    });
     list.forEach(function (t) {
       if (!t.outs || !t.q) return;
       if (t.qSheet || t.outs.length < t.q) t.chk = 'diff';
@@ -2081,6 +2087,7 @@ window.MKT_CONFIG = Object.assign({
     if (prjOf(t)) meta.push(prjPill(t));
     if (isOpen(t) && waitOf(t)) meta.push(waitPill(t));
     if (late) meta.push('<span class="pill late">Trễ hạn</span>');
+    if (t.noLink) meta.push('<span class="pill chk" title="Bài đã đăng nhưng chưa có link ở tab ĐẦU RA: cần cập nhật link">Thiếu link' + (t.noLink > 1 ? ' ' + t.noLink + ' bài' : '') + '</span>');
     if (t.chk === 'missing') meta.push('<span class="pill chk" title="Việc này có ở tab ĐẦU RA nhưng chưa có trong tab tháng: nhắc người phụ trách bổ sung báo cáo">Chưa có trong báo cáo tháng</span>');
     else if (t.chk === 'diff') meta.push('<span class="pill chk" title="Số lượng trong tab tháng khác với số bài đối chiếu ở tab ĐẦU RA">Tab tháng ghi ' + (t.qSheet || t.q) + ', đối chiếu ' + (t.outs ? t.outs.length : 0) + '</span>');
     if (t.outs && t.outs.length) {

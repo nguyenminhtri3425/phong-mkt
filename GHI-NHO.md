@@ -25,6 +25,7 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
   - Việc không có Số lượng: còn phải trùng ít nhất một từ quan trọng trong tên việc.
 - Nhãn vàng **"Chưa có trong báo cáo tháng"**: dòng ĐẦU RA không khớp việc nào. Nhắc người phụ trách bổ sung vào tab tháng.
 - Nhãn vàng **"Tab tháng ghi X, đối chiếu Y"**: số lượng hai bên lệch nhau. Có dòng "Hủy" ở ĐẦU RA thì Y đã trừ bài ghi dư, nhưng nhãn vẫn hiện để biết tab tháng chưa sửa.
+- Nhãn vàng **"Thiếu link"**: bài SEO/Facebook đã đăng nhưng ô Link ở ĐẦU RA còn trống. Ghi chú dòng đó "Thiếu link, cần cập nhật" cho tới khi có link đúng. Bài đã đăng thì luôn cần link.
 - Trạng thái ở ĐẦU RA: "Đã đăng/Đã xong" = xong; "Chờ…/Đang chờ/pending" = đang chờ; "Chưa…" = chưa làm; "Đang làm" = đang làm; "Hủy" = trừ bớt số lượng.
 - Tab tháng mà để trống thì việc chỉ có ở ĐẦU RA vẫn hiện, kèm nhãn "Chưa có trong báo cáo tháng". Đó là dấu hiệu để nhắc team điền, không phải để mình điền hộ.
 
