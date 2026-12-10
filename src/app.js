@@ -235,7 +235,7 @@
         roles[c.name] = {
           title: c.title || d.title || 'Thành viên', desc: c.desc || d.desc || '', labels: labels,
           outputs: outs.length ? outs : (d.outputs || [{ label: 'Việc đã xong', types: null, icon: 'list' }]),
-          icon: d.icon || (outs.length ? outs[0].icon : 'users'),
+          icon: d.icon || (outs.length ? outs[0].icon : 'users'), photo: c.photo || null,
           wf: wf.length ? wf : (d.wf || []).filter(function (k) { return WORKFLOWS[k]; })
         };
       });
@@ -940,12 +940,19 @@
   }
 
   /* ---------- Không gian làm việc theo vai trò ---------- */
+  /** Ảnh đại diện trong khung kiểu content creator (cột "Ảnh đại diện" ở tab CẤU HÌNH - Thành viên). Ảnh lỗi thì hiện avatar. */
+  function creatorFrame(p, r) {
+    return '<figure class="cframe" aria-label="Ảnh ' + esc(p) + '"><div class="cframe-in">' + avatar(p, 'lg') +
+      '<img src="' + esc(imgSrc(r.photo, 600)) + '" alt="' + esc(p) + '" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' +
+      '<i class="cf-bar"><b></b><b></b><b></b></i><span class="cf-rec"><i></i>REC</span><i class="cf-c tl"></i><i class="cf-c tr"></i><i class="cf-c bl"></i><i class="cf-c br"></i>' +
+      '<figcaption>@' + esc(shortName(p).toLowerCase()) + '</figcaption></div></figure>';
+  }
   function viewWorkspace(p) {
     var k = S.month, r = ROLES[p], ro = !isWorking(k);
     var list = filtered(k, ['status']), c = stats(list, k);
     var bc = countBy(list, function (t) { return t.b; });
     var ring = (function () { var R = 34, C = 2 * Math.PI * R, v = c.pct / 100; return '<svg class="ring" viewBox="0 0 84 84" role="img" aria-label="Hoàn thành ' + c.pct + '%"><circle cx="42" cy="42" r="' + R + '" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/><circle cx="42" cy="42" r="' + R + '" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (C * v) + ' ' + C + '" transform="rotate(-90 42 42)"/><text x="42" y="47" text-anchor="middle" fill="#fff" font-size="18" font-weight="800">' + c.pct + '%</text></svg>'; })();
-    var hero = '<div class="hero"><div class="hero-main">' + avatar(p, 'lg') + '<div><div class="hero-role">' + icon(r.icon) + esc(r.title) + '</div><h2>' + esc(p) + '</h2><p>' + esc(r.desc) + '</p>' +
+    var hero = '<div class="hero' + (r.photo ? ' has-photo' : '') + '"><div class="hero-main">' + (r.photo ? creatorFrame(p, r) : avatar(p, 'lg')) + '<div><div class="hero-role">' + icon(r.icon) + esc(r.title) + '</div><h2>' + esc(p) + '</h2><p>' + esc(r.desc) + '</p>' +
       '<div class="hero-brands">' + BRANDS.map(function (b) { return '<span style="--bc:' + b.color + '"' + (bc[b.id] ? '' : ' class="dim"') + '><i class="bdot"></i>' + esc(b.id === 'chung' ? 'Chung' : b.name) + ' · ' + (bc[b.id] || 0) + '</span>'; }).join('') + '</div></div></div>' +
       '<div class="hero-side">' + ring + '<div><b>' + c.done + '/' + c.active + '</b><span>việc ' + esc(stL('done', p).toLowerCase()) + '</span></div></div>' +
       (ro ? '' : '<div class="hero-actions"><span>Tạo nhanh theo quy trình:</span>' + r.wf.map(function (w) { return '<button class="btn sm" data-act="add-wf" data-wf="' + w + '">' + icon('plus') + esc(WORKFLOWS[w].name) + '</button>'; }).join('') + '</div>') + '</div>';

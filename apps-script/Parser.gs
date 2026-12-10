@@ -357,10 +357,10 @@
     if (kind === 'people') return readTable(grid, {
       name: /^(tên|họ tên|nhân viên)/, title: /^vị trí|^chức danh/, desc: /^mô tả/, active: /^(còn làm|hoạt động)/,
       todo: /^nhãn.*chưa/, doing: /^nhãn.*đang/, review: /^nhãn.*duyệt/, wait: /^nhãn.*delay/, done: /^nhãn.*xong/,
-      outputs: /^đầu ra/, wf: /^mẫu quy trình|^quy trình/
+      outputs: /^đầu ra/, wf: /^mẫu quy trình|^quy trình/, photo: /^(ảnh|hình)/
     }).filter(function (o) { return o.name; }).map(function (o) {
       return { name: o.name, title: o.title, desc: o.desc, active: yes(o.active), labels: { todo: o.todo, doing: o.doing, review: o.review, wait: o.wait, done: o.done },
-        outputs: splitList(o.outputs), wf: splitList(o.wf) };
+        outputs: splitList(o.outputs), wf: splitList(o.wf), photo: imageRef(o.photo) };
     });
     if (kind === 'brands') return readTable(grid, { id: /^mã/, name: /^tên/, short: /^viết tắt|^ký hiệu/, desc: /^mô tả|^ngành/, color: /^màu/, keywords: /^từ khóa/ })
       .filter(function (o) { return o.id || o.name; }).map(function (o) {

@@ -685,3 +685,29 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .cal-person .avatar { margin-left: -2px; }
 .daily-chip.st { background: color-mix(in srgb, var(--c) 15%, var(--card)); border-color: color-mix(in srgb, var(--c) 45%, var(--line)); padding-left: 4px; }
 .daily-chip.st b { background: none; color: var(--ink); padding: 0; }
+
+/* ---------- Ảnh thành viên: khung kiểu content creator (reel 9:16) ---------- */
+.cframe { position: relative; flex: none; margin: 0; width: 132px; aspect-ratio: 9 / 16; padding: 3px; border-radius: 22px; transform: rotate(-3deg);
+  background: conic-gradient(from 210deg, #f6d38b, #f28fb0, #a8475f, #7b3fa0, #f6d38b);
+  box-shadow: 0 14px 34px rgba(30, 8, 24, .45), 0 0 0 1px rgba(255,255,255,.18); transition: transform .25s ease; }
+.cframe:hover { transform: rotate(0) scale(1.03); }
+.cframe-in { position: relative; width: 100%; height: 100%; border-radius: 19px; overflow: hidden; background: #2a1426; border: 2px solid rgba(255,255,255,.9); }
+.cframe-in .avatar { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.cframe-in img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cframe-in::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.35) 0, transparent 22%, transparent 62%, rgba(0,0,0,.6) 100%); }
+.cf-bar { position: absolute; z-index: 2; top: 7px; left: 8px; right: 8px; display: flex; gap: 3px; }
+.cf-bar b { flex: 1; height: 2px; border-radius: 2px; background: rgba(255,255,255,.45); }
+.cf-bar b:first-child { background: #fff; }
+.cf-bar b:nth-child(2) { background: linear-gradient(90deg, #fff 60%, rgba(255,255,255,.45) 60%); }
+.cf-rec { position: absolute; z-index: 2; top: 15px; left: 9px; display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; line-height: 1; letter-spacing: .08em; color: #fff; }
+.cf-rec i { width: 6px; height: 6px; border-radius: 50%; background: #ff4d6d; box-shadow: 0 0 0 3px rgba(255,77,109,.3); animation: cfrec 1.4s ease-in-out infinite; }
+@keyframes cfrec { 50% { opacity: .25; } }
+.cf-c { position: absolute; z-index: 2; width: 12px; height: 12px; border: 2px solid rgba(255,255,255,.85); }
+.cf-c.tl { top: 30px; left: 9px; border-right: 0; border-bottom: 0; }
+.cf-c.tr { top: 30px; right: 9px; border-left: 0; border-bottom: 0; }
+.cf-c.bl { bottom: 30px; left: 9px; border-right: 0; border-top: 0; }
+.cf-c.br { bottom: 30px; right: 9px; border-left: 0; border-top: 0; }
+.cframe figcaption { position: absolute; z-index: 2; left: 8px; right: 8px; bottom: 8px; color: #fff; font-size: 9.5px; font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+.hero.has-photo .hero-main { align-items: center; }
+@media (prefers-reduced-motion: reduce) { .cf-rec i { animation: none; } .cframe, .cframe:hover { transition: none; } }
+@media (max-width: 720px) { .cframe { width: 104px; transform: rotate(-2deg); } }

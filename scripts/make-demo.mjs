@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const DEMO_PHOTO = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2090%20160%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f3c6d3%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237b3fa0%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2290%22%20height%3D%22160%22%20fill%3D%22url%28%23g%29%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%2228%22%20r%3D%2216%22%20fill%3D%22%23f6d38b%22%20opacity%3D%22.55%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2264%22%20r%3D%2217%22%20fill%3D%22%233a1830%22%2F%3E%3Cpath%20d%3D%22M14%20160c0-34%2014-56%2031-56s31%2022%2031%2056z%22%20fill%3D%22%233a1830%22%2F%3E%3C%2Fsvg%3E';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 let seed = 20261209;
 const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -97,7 +98,9 @@ const demo = {
     ].map(([b, line, name, size, price], i) => ({ b, line, name, size, price, img: null, note: '', upd: '', r: i + 4 })),
     // Giống các tab "CẤU HÌNH - …" trên Sheet (ô trống → dùng mặc định)
     config: {
-      people: [], brands: [], workflows: [],
+      // Ảnh thật của team chỉ nằm trên Sheet/Drive; demo dùng hình minh họa tự vẽ.
+      people: ['Ngọc Ngân', 'Minh Thư', 'Sỹ Hoàng'].map((name, i) => ({ name, active: true, labels: {}, outputs: [], wf: [], photo: i === 0 ? { url: DEMO_PHOTO } : null })),
+      brands: [], workflows: [],
       kpi: [
         { m: '2026-12', p: 'Sỹ Hoàng', type: '', brand: '', target: 20 },
         { m: '2026-12', p: 'Sỹ Hoàng', type: 'Video', brand: '', target: 12 },

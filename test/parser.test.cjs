@@ -371,3 +371,12 @@ test('BẢNG GIÁ tab: price, Drive image id, brand mapping', () => {
   assert.equal(r[0].line, 'Hàng bôi thoa'); assert.equal(r[0].r, 4);
   assert.equal(O.brandFromName(r[0].b), 'radieux'); assert.equal(O.brandFromName(r[1].b), 'drlab');
 });
+
+test('CẤU HÌNH - Thành viên: cột Ảnh đại diện (link Drive)', () => {
+  const g = [['ghi chú'], [], ['Tên nhân viên', 'Vị trí', 'Còn làm việc', 'Ảnh đại diện (link Drive)'],
+    ['Ngọc Ngân', 'Content', 'Có', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view'],
+    ['Minh Thư', 'Host', 'Có', '']];
+  const r = P.parseConfig('people', g);
+  assert.equal(r[0].photo.id, '1AbCdEfGhIjKlMnOpQrStUvWxYz012345');
+  assert.equal(r[1].photo, null);
+});
