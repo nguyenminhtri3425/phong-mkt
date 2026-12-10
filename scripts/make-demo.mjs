@@ -73,8 +73,19 @@ const demo = {
     commission: [
       { month: 'THÁNG 11', date: '08/11/2026', product: 'Serum phục hồi Synergie (demo)', qty: 2, price: 890000, customer: 'Spa A (demo)' },
       { month: 'THÁNG 11', date: '21/11/2026', product: 'Kem dưỡng Radieux (demo)', qty: 1, price: 1250000, customer: 'Khách lẻ (demo)' },
-      { month: 'THÁNG 12', date: '05/12/2026', product: 'Bộ peel Dr Lab (demo)', qty: 3, price: 1450000, customer: 'Clinic B (demo)' }
+      { month: 'THÁNG 12', date: '05/12/2026', product: 'Bộ peel Dr Lab (demo)', qty: 3, price: 1450000, customer: 'Clinic B (demo)', person: 'Ngân', channel: 'Fanpage' }
     ].map((r) => ({ ...r, amount: r.qty * r.price, sheet: 'Hoa hồng DS (demo)' })),
+    // Giống tab "ĐƠN HÀNG - Chi tiết" và "ĐƠN HÀNG - Tổng tháng" (dữ liệu giả)
+    orders: [
+      { m: '2026-12', d: 3, p: 'Minh Thư', ch: 'Shopee', product: 'Kem dưỡng Radieux (demo)', qty: 1, amount: 1250000 },
+      { m: '2026-12', d: 6, p: 'Minh Thư', ch: 'Shopee', product: 'Serum Synergie (demo)', qty: 2, amount: 1780000 },
+      { m: '2026-12', d: 8, p: 'Minh Thư', ch: 'TikTok Shop', product: 'Sữa rửa mặt Radieux (demo)', qty: 1, amount: 450000 },
+      { m: '2026-12', d: 9, p: 'Ngọc Ngân', ch: 'Fanpage', product: 'Combo Radieux (demo)', qty: 1, amount: 980000 }
+    ],
+    orderTotals: [
+      { m: '2026-12', p: 'Minh Thư', ch: 'Shopee', n: 3, amount: 4100000 },
+      { m: '2026-12', p: 'Ngọc Ngân', ch: 'Fanpage', n: 2, amount: 5330000 }
+    ],
     // Giống các tab "CẤU HÌNH - …" trên Sheet (ô trống → dùng mặc định)
     config: {
       people: [], brands: [], workflows: [],
@@ -98,6 +109,7 @@ demo.state.months['2026-11'].push(
   prj('2026-11', 2, 'Minh Thư', 'Duyệt thông tin và hình ảnh tờ rơi tiếng Việt', 'done', [5]),
   prj('2026-11', 3, 'Sỹ Hoàng', 'Thiết kế tờ rơi bản tiếng Việt', 'done', [6, 7, 10])
 );
+demo.state.months['2026-12'].push({ id: '2026-12-daily1', p: 'Minh Thư', c: 'Shopee', t: 'Trực Shopee, lên đơn hàng', q: null, d: [], s: 'doing', link: null, rec: true, src: 'Dữ liệu demo', inf: false, b: 'chung', pr: 'med', cm: [], hist: [], rev: 0 });
 demo.state.months['2026-12'].push(
   prj('2026-12', 1, 'Sỹ Hoàng', 'Thiết kế tờ rơi bản tiếng Anh', 'wait', [], { wo: 'Ngọc Ngân', wn: 'Gửi nội dung tờ rơi tiếng Anh' }),
   prj('2026-12', 2, 'Sỹ Hoàng', 'Thiết kế tờ rơi bản tiếng Trung', 'wait', [], { wo: 'Minh Thư', wn: 'Gửi nội dung tờ rơi tiếng Trung' }),

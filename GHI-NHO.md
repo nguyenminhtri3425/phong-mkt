@@ -29,6 +29,15 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Trạng thái ở ĐẦU RA: "Đã đăng/Đã xong" = xong; "Chờ…/Đang chờ/pending" = đang chờ; "Chưa…" = chưa làm; "Đang làm" = đang làm; "Hủy" = trừ bớt số lượng.
 - Tab tháng mà để trống thì việc chỉ có ở ĐẦU RA vẫn hiện, kèm nhãn "Chưa có trong báo cáo tháng". Đó là dấu hiệu để nhắc team điền, không phải để mình điền hộ.
 
+## Đơn hàng & việc trực hằng ngày
+
+- Việc tên bắt đầu bằng "Trực …" hoặc có "hằng ngày/daily" là **việc hằng ngày**: không cộng vào số bài/đầu ra, không rải lên lịch từng ngày. Nó hiện ở dải "Việc hằng ngày" trên lịch và trong thẻ "Trực hằng ngày & đơn hàng".
+- Số đơn lấy từ 3 nguồn, chủ dự án chọn dùng cả 3:
+  - (a) tab "Hoa hồng DS team MKT", cột **Người chốt đơn** và **Kênh** (chỉ thêm tiêu đề cột, dữ liệu do team điền);
+  - (b) tab "ĐƠN HÀNG - Chi tiết": mỗi dòng 1 đơn;
+  - (c) tab "ĐƠN HÀNG - Tổng tháng": số chính thức theo người + kênh.
+- (a) + (b) = số chi tiết. Có (c) thì lấy (c), và hiện nhãn vàng "Chi tiết ghi X đơn" khi lệch. Đây là cùng cơ chế kiểm tra.
+
 ## Quyết định đã chốt
 
 - Bài người A viết, người B sửa rồi đăng: **tính cho người viết khi bài đã đăng**. Trước đó để "Chờ đăng". Phần sửa bài của B ghi thành việc riêng, loại "Biên tập", không cộng vào chỉ tiêu bài viết của B.
@@ -36,5 +45,6 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Bài kế hoạch chưa có ngày: đề xuất ngày dự kiến để làm lịch, ghi chú "Ngày dự kiến, … xác nhận".
 - Video/bài **up lại** nội dung cũ: không tính là bài mới. Ở ĐẦU RA ghi loại "Đăng lại" kèm ghi chú "không tính vào …".
 - KPI tháng: loại việc không có trong kế hoạch thì **để trống**, không đặt chỉ tiêu.
-- Tên thương hiệu viết đúng: **Dr+ Lab** (không phải "Dr Lab").
+- Tên thương hiệu viết đúng: **RadieuX+** và **Dr+ Lab**. Từ khóa cũ ("Radieux", "Dr Lab") vẫn được nhận.
+- Biểu tượng người: Hoàng = bảng clapper (video editor), Thư = micro, Ngân = cây bút.
 - Viết tắt hay gặp: HS = HomieSkin (công ty); TPS = Tân Phú Sơn; GCB = giấy công bố (làm với agency pháp lý); BS = bác sĩ (chương trình bác sĩ review sản phẩm); SRM = sữa rửa mặt.

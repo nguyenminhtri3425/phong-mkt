@@ -36,7 +36,7 @@
   /* Vai trò: nhãn trạng thái, đầu ra và mẫu quy trình riêng cho từng vị trí. Màu trạng thái giữ nguyên. */
   var ROLES = {
     'Sỹ Hoàng': {
-      title: 'Video Editor', icon: 'film',
+      title: 'Video Editor', icon: 'clap',
       desc: 'Quay & dựng video sản phẩm, quy trình, sự kiện; chụp ảnh và thiết kế hỗ trợ cho cả 4 thương hiệu.',
       labels: { todo: 'Chờ footage', doing: 'Đang dựng', review: 'Chờ duyệt bản dựng', wait: 'Chờ sửa / feedback', done: 'Đã xuất file', cancel: 'Hủy' },
       outputs: [{ label: 'Video', types: ['video'], icon: 'film' }, { label: 'Ảnh & thiết kế', types: ['photo', 'design'], icon: 'image' }, { label: 'Việc khác', types: null, icon: 'list' }],
@@ -101,6 +101,7 @@
     msg: '<path d="M4 5h16v11H8l-4 4z"/>',
     sheet: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
     spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8"/>',
+    clap: '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9M12.4 3.4l3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
     film: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M3 15h18M8 5v4M16 5v4M8 15v4M16 15v4"/>',
     image: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 9"/>',
     mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
@@ -146,7 +147,8 @@
     return AVATAR_COLORS[i % AVATAR_COLORS.length];
   }
   function avatar(name, size) {
-    return '<span class="avatar ' + (size || '') + '" style="background:' + personColor(name) + '" title="' + esc(name) + '">' + esc(initials(name)) + '</span>';
+    var r = ROLES[name], ic = r && r.icon && ICONS[r.icon] ? icon(r.icon) : esc(initials(name));
+    return '<span class="avatar ' + (size || '') + (r && r.icon ? ' ic' : '') + '" style="background:' + personColor(name) + '" title="' + esc(name) + (r ? ' · ' + esc(r.title) : '') + '">' + ic + '</span>';
   }
   function fmtDays(days) {
     if (!days || !days.length) return '';
@@ -233,7 +235,7 @@
         roles[c.name] = {
           title: c.title || d.title || 'Thành viên', desc: c.desc || d.desc || '', labels: labels,
           outputs: outs.length ? outs : (d.outputs || [{ label: 'Việc đã xong', types: null, icon: 'list' }]),
-          icon: outs.length ? outs[0].icon : (d.icon || 'users'),
+          icon: d.icon || (outs.length ? outs[0].icon : 'users'),
           wf: wf.length ? wf : (d.wf || []).filter(function (k) { return WORKFLOWS[k]; })
         };
       });
@@ -906,7 +908,7 @@
     var r = ROLES[p];
     return r.outputs.map(function (o) {
       var ty = outputTypes(r, o);
-      var l = list.filter(function (t) { return ty.indexOf(workType(t)) >= 0; });
+      var l = list.filter(function (t) { return ty.indexOf(workType(t)) >= 0 && !OPS.isDaily(t); });
       var cfg = kpiTarget(p, k, ty), auto = cfg == null ? kpiAuto(p, k, ty) : null;
       return { o: o, total: l.length, done: l.filter(function (t) { return t.s === 'done'; }).length, tgt: cfg != null ? cfg : auto, auto: cfg == null && auto != null };
     });
@@ -970,7 +972,7 @@
       return '<li><span class="ic" style="background:' + s2.color + '22;color:' + s2.color + '">' + icon(a.to === 'done' ? 'tick' : 'bolt') + '</span><div style="min-width:0"><div class="tt">' + esc(a.t.t) + '</div><div class="ss">' + esc(a.txt) + '</div></div><div class="tm">' + esc(a.when) + '</div></li>';
     }).join('');
     var feedCard = '<div class="card"><div class="card-head"><div><h2>Cập nhật gần đây</h2><p>Lịch sử trạng thái của ' + esc(shortName(p)) + '</p></div></div>' + (feed ? '<ul class="feed">' + feed + '</ul>' : '<div class="empty">Chưa có cập nhật trong tháng.</div>') + '</div>';
-    return hero + tiles + waitingCard(p) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
+    return hero + tiles + waitingCard(p) + dailyCard(p, k) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
       '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>' + historyCard(k);
   }
 
@@ -1239,17 +1241,80 @@
     }).join('') + '</div>';
   }
 
+  /* ---------- Việc trực hằng ngày & đơn hàng ---------- */
+  function dailyStrip(list) {
+    var d = list.filter(function (t) { return OPS.isDaily(t); });
+    if (!d.length) return '';
+    return '<div class="daily-strip"><span>' + icon('clock') + 'Việc hằng ngày (không rải lên lịch):</span>' + d.map(function (t) {
+      return '<button class="daily-chip" data-act="edit" data-id="' + esc(t.id) + '" style="--pc:' + personColor(t.p) + '"><b>' + esc(shortName(t.p)) + '</b>' + esc(t.t) + '</button>';
+    }).join('') + '</div>';
+  }
+  function pad2(n) { return ('0' + n).slice(-2); }
+  function matchPerson(name) {
+    name = String(name || '').trim();
+    var low = name.toLowerCase(), all = KNOWN_PEOPLE.concat(Object.keys(ROLES));
+    for (var i = 0; i < all.length; i++) if (all[i].toLowerCase() === low) return all[i];
+    for (i = 0; i < all.length; i++) if (shortName(all[i]).toLowerCase() === low || shortName(all[i]).toLowerCase() === shortName(name).toLowerCase()) return all[i];
+    return name;
+  }
+  function comMonth(r) {
+    var m = /(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})/.exec(r.date || '');
+    if (m) return m[3] + '-' + pad2(m[2]);
+    m = /(\d{1,2})/.exec(r.month || '');
+    return m ? parseKey(S.month).y + '-' + pad2(m[1]) : null;
+  }
+  /** Số đơn theo người + kênh trong tháng k. Chi tiết = tab Hoa hồng (có cột Người) + tab ĐƠN HÀNG - Chi tiết; tab ĐƠN HÀNG - Tổng tháng là số chính thức để đối chiếu. */
+  function orderData(k, person) {
+    var ex = S.extra || {}, map = {}, seen = {};
+    function row(p, ch) { p = matchPerson(p); ch = String(ch || 'Khác').trim() || 'Khác'; var id = p + '|' + ch.toLowerCase(); return map[id] || (map[id] = { p: p, ch: ch, detN: 0, detAmt: 0, det: false, tot: null }); }
+    (ex.commission || []).forEach(function (r) {
+      if (!r.person || comMonth(r) !== k) return;
+      var o = row(r.person, r.channel), id = o.p + '|' + o.ch + '|' + r.date + '|' + r.customer;
+      if (!seen[id]) { seen[id] = 1; o.detN++; }
+      o.detAmt += r.amount || 0; o.det = true;
+    });
+    (ex.orders || []).forEach(function (r) { if (r.m !== k) return; var o = row(r.p, r.ch); o.detN++; o.detAmt += r.amount || 0; o.det = true; });
+    (ex.orderTotals || []).forEach(function (r) { if (r.m !== k) return; var o = row(r.p, r.ch); o.tot = { n: r.n, amount: r.amount, note: r.note }; });
+    return Object.keys(map).map(function (id) {
+      var o = map[id], t = o.tot;
+      o.n = t && t.n != null ? t.n : o.detN;
+      o.amt = t && t.amount != null ? t.amount : o.detAmt;
+      o.diff = !!(t && o.det && ((t.n != null && t.n !== o.detN) || (t.amount != null && Math.round(t.amount) !== Math.round(o.detAmt))));
+      return o;
+    }).filter(function (o) { return !person || o.p === person; }).sort(function (a, b) { return a.p.localeCompare(b.p) || b.amt - a.amt; });
+  }
+  function orderTable(rows, showPerson) {
+    var sumN = 0, sumA = 0; rows.forEach(function (o) { sumN += o.n || 0; sumA += o.amt || 0; });
+    return '<div class="table-wrap"><table><thead><tr>' + (showPerson ? '<th>Người</th>' : '') + '<th>Kênh</th><th class="num">Số đơn</th><th class="num">Doanh số</th><th class="hide-sm">Đối chiếu</th></tr></thead><tbody>' +
+      rows.map(function (o) {
+        var chk = o.diff ? '<span class="pill chk" title="Tab Tổng tháng khác với cộng từ đơn chi tiết">Chi tiết ghi ' + o.detN + ' đơn · ' + fmtN(o.detAmt) + ' đ</span>' : o.tot && o.det ? '<span class="pill out">Khớp chi tiết</span>' : o.tot ? '<span style="color:var(--ink-3)">Chỉ có tổng tháng</span>' : '<span style="color:var(--ink-3)">Cộng từ đơn chi tiết</span>';
+        return '<tr>' + (showPerson ? '<td><span class="who">' + avatar(o.p, 'sm') + esc(shortName(o.p)) + '</span></td>' : '') + '<td>' + esc(o.ch) + '</td><td class="num"><b>' + fmtN(o.n) + '</b></td><td class="num">' + fmtN(o.amt) + ' đ</td><td class="hide-sm">' + chk + '</td></tr>';
+      }).join('') + (rows.length > 1 ? '<tr><td' + (showPerson ? ' colspan="2"' : '') + '><b>Tổng</b></td><td class="num"><b>' + fmtN(sumN) + '</b></td><td class="num"><b>' + fmtN(sumA) + ' đ</b></td><td class="hide-sm"></td></tr>' : '') + '</tbody></table></div>';
+  }
+  function ordersReport(k) {
+    var rows = orderData(k);
+    return '<div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Đơn hàng từ trực page & sàn · ' + monthLabel(k).toLowerCase() + '</h2><p>Từ tab “ĐƠN HÀNG - Tổng tháng”, “ĐƠN HÀNG - Chi tiết” và cột Người chốt đơn ở tab Hoa hồng</p></div></div>' +
+      (rows.length ? orderTable(rows, true) : '<div class="empty">Chưa có đơn nào được ghi cho tháng này. Điền tab “ĐƠN HÀNG - Tổng tháng” (số đơn cả tháng) hoặc “ĐƠN HÀNG - Chi tiết” (từng đơn).</div>') + '</div>';
+  }
+  function dailyCard(p, k) {
+    var d = tasksOf(k).filter(function (t) { return t.p === p && OPS.isDaily(t); }), rows = orderData(k, p);
+    if (!d.length && !rows.length) return '';
+    return '<div class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>Trực hằng ngày & đơn hàng</h2><p>Việc làm mỗi ngày, gắn với số đơn ra được · ' + monthLabel(k).toLowerCase() + '</p></div></div>' +
+      (d.length ? '<div class="daily-strip in-card">' + d.map(function (t) { return '<button class="daily-chip" data-act="edit" data-id="' + esc(t.id) + '" style="--pc:' + personColor(p) + '">' + icon('clock') + esc(t.t) + '</button>'; }).join('') + '</div>' : '') +
+      (rows.length ? orderTable(rows, false) : '<div class="empty">Chưa ghi số đơn tháng này (tab “ĐƠN HÀNG - Tổng tháng” hoặc “ĐƠN HÀNG - Chi tiết”).</div>') + '</div>';
+  }
+
   /* ---------- Lịch nội dung ---------- */
   function viewCalendar() {
     var k = S.month, ro = !isWorking(k), dim = daysIn(k), first = dow(k, 1);
     var lead = (first + 6) % 7; // tuần bắt đầu thứ 2
     var list = filtered(k, ['day']);
     var cur = currentMonthKey(), td = k === cur ? todayParts().d : null;
-    var html = '<div class="card"><div class="card-head"><div><h2>Lịch nội dung ' + monthLabel(k).toLowerCase() + '</h2><p>' + (ro ? 'Chỉ xem.' : 'Kéo task sang ngày khác để đổi lịch. Bấm số ngày để lọc.') + '</p></div></div><div class="cal">';
+    var html = '<div class="card"><div class="card-head"><div><h2>Lịch nội dung ' + monthLabel(k).toLowerCase() + '</h2><p>' + (ro ? 'Chỉ xem.' : 'Kéo task sang ngày khác để đổi lịch. Bấm số ngày để lọc.') + '</p></div></div>' + dailyStrip(list) + '<div class="cal">';
     ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].forEach(function (d) { html += '<div class="cal-dow">' + d + '</div>'; });
     for (var i = 0; i < lead; i++) html += '<div class="cal-day out" aria-hidden="true"></div>';
     for (var d = 1; d <= dim; d++) {
-      var items = list.filter(function (t) { return t.d.indexOf(d) >= 0; });
+      var items = list.filter(function (t) { return t.d.indexOf(d) >= 0 && !OPS.isDaily(t); });
       var cls = 'cal-day' + (d === td ? ' today' : '') + (S.f.day === d ? ' sel' : '');
       html += '<div class="' + cls + '" data-drop-day="' + d + '"><button class="cal-num" data-act="filter-day" data-day="' + d + '"><b>' + d + '</b><span>' + (items.length ? items.length + ' task' : '') + '</span></button>' +
         items.slice(0, 4).map(function (t) {
@@ -1262,7 +1327,7 @@
       var dl = filtered(k);
       html += '<div class="card" style="margin-top:16px;padding:0;overflow:hidden"><div class="group-head"><b>Ngày ' + S.f.day + '/' + parseKey(k).m + '</b><span class="cnt">' + dl.length + ' task</span></div>' + dl.map(function (t) { return taskRow(t, k, ro); }).join('') + '</div>';
     }
-    var noDay = list.filter(function (t) { return !t.d.length; });
+    var noDay = list.filter(function (t) { return !t.d.length && !OPS.isDaily(t); });
     if (noDay.length && !S.f.day) html += '<div class="card" style="margin-top:16px;padding:0;overflow:hidden"><div class="group-head"><b>Chưa xếp lịch</b><span class="cnt">' + noDay.length + ' task — kéo vào một ngày trên lịch</span></div>' + noDay.map(function (t) {
       return '<div class="task" draggable="' + (!ro) + '" data-drag-id="' + esc(t.id) + '" data-from-day="0" style="cursor:grab">' + avatar(t.p, 'xs') + '<div><div class="task-title">' + esc(t.t) + '</div><div class="task-meta">' + esc(t.p) + ' · ' + esc(t.c) + '</div></div>' + statusPill(t, k) + '</div>';
     }).join('') + '</div>';
@@ -1329,7 +1394,7 @@
       STATUSES.map(function (s) { return '<th class="num"><i class="sw" style="background:' + ST[s].color + '"></i> ' + stL(s) + '</th>'; }).join('') + '<th class="num">Tổng</th><th class="num">% xong</th></tr></thead><tbody>' +
       BRANDS.map(function (b) { var c = stats(bl.filter(function (t) { return t.b === b.id; }), k); return '<tr class="click" data-act="brand" data-b="' + b.id + '"><td><span class="pill brand" style="--bc:' + b.color + '"><i></i>' + esc(b.name) + '</span></td>' + STATUSES.map(function (s) { return '<td class="num">' + (c[s] || '<span style="color:var(--ink-3)">0</span>') + '</td>'; }).join('') + '<td class="num"><b>' + c.total + '</b></td><td class="num"><b>' + c.pct + '%</b></td></tr>'; }).join('') +
       '</tbody></table></div></div>';
-    return byPerson + byBrand + kpiYearReport() + commissionReport() + byCat + trend;
+    return byPerson + byBrand + kpiYearReport() + ordersReport(S.month) + commissionReport() + byCat + trend;
   }
   function kpiYearReport() {
     var ky = (S.extra && S.extra.kpiYear) || [];
@@ -1353,8 +1418,8 @@
     var byM = {}; rows.forEach(function (r) { byM[r.month] = (byM[r.month] || 0) + r.amount; });
     return '<div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Hoa hồng doanh số team MKT</h2><p>Từ tab “' + esc(rows[0].sheet || 'Hoa hồng DS') + '” · ' + rows.length + ' dòng</p></div></div>' +
       '<div class="com-sum"><div><span>Tổng doanh số</span><b>' + fmtN(total) + ' đ</b></div>' + Object.keys(byM).map(function (m) { return '<div><span>' + esc(m) + '</span><b>' + fmtN(byM[m]) + ' đ</b></div>'; }).join('') + '</div>' +
-      '<div class="table-wrap"><table><thead><tr><th>Ngày</th><th>Sản phẩm</th><th class="num">SL</th><th class="num hide-sm">Giá</th><th class="num">Thành tiền</th><th class="hide-sm">Khách hàng</th></tr></thead><tbody>' +
-      rows.map(function (r) { return '<tr><td style="white-space:nowrap">' + esc(r.date) + '</td><td>' + esc(r.product) + '</td><td class="num">' + fmtN(r.qty) + '</td><td class="num hide-sm">' + fmtN(r.price) + '</td><td class="num"><b>' + fmtN(r.amount) + '</b></td><td class="hide-sm">' + esc(r.customer) + '</td></tr>'; }).join('') +
+      '<div class="table-wrap"><table><thead><tr><th>Ngày</th>' + (rows.some(function (r) { return r.person; }) ? '<th>Người · Kênh</th>' : '') + '<th>Sản phẩm</th><th class="num">SL</th><th class="num hide-sm">Giá</th><th class="num">Thành tiền</th><th class="hide-sm">Khách hàng</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td style="white-space:nowrap">' + esc(r.date) + '</td>' + (rows.some(function (x) { return x.person; }) ? '<td>' + esc([r.person, r.channel].filter(Boolean).join(' · ')) + '</td>' : '') + '<td>' + esc(r.product) + '</td><td class="num">' + fmtN(r.qty) + '</td><td class="num hide-sm">' + fmtN(r.price) + '</td><td class="num"><b>' + fmtN(r.amount) + '</b></td><td class="hide-sm">' + esc(r.customer) + '</td></tr>'; }).join('') +
       '</tbody></table></div></div>';
   }
 

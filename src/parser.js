@@ -296,6 +296,7 @@
       var t = sv(grid, h, c).toLowerCase();
       if (/hạng mục|tháng/.test(t)) col.month = c; else if (/^ngày/.test(t)) col.date = c; else if (/tên sản phẩm/.test(t)) col.product = c;
       else if (/số lượng/.test(t)) col.qty = c; else if (/giá|thành tiền/.test(t)) col.price = c; else if (/khách/.test(t)) col.customer = c;
+      else if (/^(người|nhân viên)/.test(t)) col.person = c; else if (/^kênh/.test(t)) col.channel = c;
     }
     var out = [], month = '', date = '', cust = '';
     for (r = h + 1; r < grid.length; r++) {
@@ -306,7 +307,10 @@
       if (!prod) continue;
       var qty = num(sv(grid, r, col.qty)); if (qty == null) qty = 1;
       var price = num(sv(grid, r, col.price)) || 0;
-      out.push({ month: month, date: date, product: prod, qty: qty, price: price, amount: qty * price, customer: cust });
+      var row = { month: month, date: date, product: prod, qty: qty, price: price, amount: qty * price, customer: cust };
+      if (col.person != null && sv(grid, r, col.person)) row.person = sv(grid, r, col.person);
+      if (col.channel != null && sv(grid, r, col.channel)) row.channel = sv(grid, r, col.channel);
+      out.push(row);
     }
     return out;
   }
@@ -361,6 +365,22 @@
     if (kind === 'kpi') return readTable(grid, { month: /^tháng/, person: /^(nhân viên|tên|người)/, type: /^loại/, brand: /^thương hiệu/, target: /^mục tiêu|^kpi|^chỉ tiêu/ })
       .map(function (o) { return { m: monthKey(o.month, opts.year), p: o.person, type: o.type, brand: o.brand, target: num(o.target) }; })
       .filter(function (o) { return o.m && o.p && o.target != null; });
+    if (kind === 'orders') return readTable(grid, {
+      date: /^ngày/, person: /^(người|nhân viên)/, channel: /^kênh/, brand: /^thương hiệu/, product: /^(sản phẩm|tên sản phẩm)/,
+      qty: /^số lượng/, amount: /^(doanh số|thành tiền|giá trị)/, customer: /^khách/, note: /^ghi chú/
+    }).map(function (o) {
+      var day = parseDayCell(o.date);
+      if (!day || !o.person) return null;
+      var y = (String(o.date).match(/(\d{4})/) || [])[1] || opts.year || 2026;
+      return { m: y + '-' + ('0' + day.m).slice(-2), d: day.d, p: o.person, ch: o.channel || 'Khác', b: o.brand || '', product: o.product || '', qty: num(o.qty), amount: num(o.amount) || 0, customer: o.customer || '', note: o.note || '', r: o._r };
+    }).filter(Boolean);
+    if (kind === 'orderTotals') return readTable(grid, {
+      month: /^tháng/, person: /^(người|nhân viên)/, channel: /^kênh/, n: /^số đơn/, amount: /^(doanh số|thành tiền)/, note: /^ghi chú/
+    }).map(function (o) {
+      var m = monthKey(o.month, opts.year), n = num(o.n), a = num(o.amount);
+      if (!m || !o.person || (n == null && a == null)) return null;
+      return { m: m, p: o.person, ch: o.channel || 'Khác', n: n, amount: a, note: o.note || '', r: o._r };
+    }).filter(Boolean);
     if (kind === 'outputs') return readTable(grid, {
       month: /^tháng/, date: /^ngày/, person: /^(người|nhân viên)/, brand: /^thương hiệu/, type: /^loại/,
       title: /^(nội dung|tên|tiêu đề)/, link: /^link/, status: /^trạng thái/, note: /^ghi chú/

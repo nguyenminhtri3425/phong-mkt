@@ -345,3 +345,15 @@ test('"nội dung" is not video editing', () => {
   assert.equal(O.workType({ c: 'Đăng lại', t: 'Up lại nội dung Synergie đã có' }), 'other');
   assert.equal(O.workType({ c: '', t: 'Dựng video Super voulum' }), 'video');
 });
+
+test('ĐƠN HÀNG tabs and commission person/channel', () => {
+  const H = ['Ngày', 'Người chốt đơn', 'Kênh', 'Thương hiệu', 'Sản phẩm', 'Số lượng', 'Doanh số (đ)', 'Khách hàng', 'Ghi chú'];
+  const od = P.parseConfig('orders', [['ghi chú'], [], H, ['VD: 01/12/2026', 'Ngọc Ngân', 'Fanpage', '', 'x', '1', '100.000', '', ''], ['03/12/2026', 'Minh Thư', 'Shopee', 'RadieuX+', 'Kem', '1', '1.250.000 đ', 'A', '']], { year: 2026 });
+  assert.equal(od.length, 1); assert.equal(od[0].m, '2026-12'); assert.equal(od[0].amount, 1250000); assert.equal(od[0].ch, 'Shopee');
+  const ot = P.parseConfig('orderTotals', [['Tháng (MM/YYYY)', 'Người', 'Kênh', 'Số đơn', 'Doanh số (đ)', 'Ghi chú'], ['12/2026', 'Ngọc Ngân', 'Fanpage', '', '', ''], ['12/2026', 'Minh Thư', 'Shopee', '12', '15.000.000', '']], { year: 2026 });
+  assert.deepEqual(ot.map(o => [o.p, o.n, o.amount]), [['Minh Thư', 12, 15000000]]);
+  const com = P.parseCommission([['HẠNG MỤC', 'Ngày ', 'STT', 'Tên sản phẩm', 'Số lượng', 'Giá', 'Tên Khách hàng', 'Người chốt đơn', 'Kênh'], ['THÁNG 12', '05/12/2026', '1', 'Peel', '2', '1.000.000 đ', 'Spa', 'Ngân', 'Fanpage']]);
+  assert.equal(com[0].person, 'Ngân'); assert.equal(com[0].channel, 'Fanpage'); assert.equal(com[0].amount, 2000000);
+  const O = require('../src/ops.js');
+  assert.equal(O.isDaily({ t: 'Trực page phản hồi khách hàng' }), true); assert.equal(O.isDaily({ t: 'Quản lý fanpage' }), false);
+});

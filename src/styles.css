@@ -599,3 +599,13 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .waiting { margin-bottom: 16px; border-left: 4px solid var(--st-wait); }
 .pill.out { background: var(--tint-green); color: light-dark(#13804a, #5fd394); }
 .pill.chk { background: var(--tint-yellow); color: light-dark(#8a5a00, #f3c86b); }
+
+.daily-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; font-size: 12px; color: var(--ink-2); }
+.daily-strip > span { display: inline-flex; align-items: center; gap: 6px; }
+.daily-strip > span svg { width: 14px; height: 14px; }
+.daily-strip.in-card { margin: 0 0 12px; }
+.daily-chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card-2); border-radius: 999px; padding: 3px 10px 3px 4px; font-size: 12px; color: var(--ink); cursor: pointer; }
+.daily-chip b { background: var(--pc); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 11px; line-height: 17px; }
+.daily-chip svg { width: 13px; height: 13px; color: var(--pc); margin-left: 4px; }
+.who { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.avatar.ic svg { width: 46%; height: 46%; stroke-width: 2.2; }

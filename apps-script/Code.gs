@@ -216,17 +216,22 @@ function extras_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get(EXTRA_KEY);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* đọc lại */ } }
-  var out = { kpiYear: [], commission: [], outputs: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
+  var out = { kpiYear: [], commission: [], outputs: [], orders: [], orderTotals: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
   ss_().getSheets().forEach(function (sh) {
     var name = sh.getName();
-    var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name), isOut = /^đ[ầa]u\s*ra/i.test(name);
-    var isKpi = !isCfg && !isOut && /kpi/i.test(name), isCom = !isCfg && !isOut && /hoa\s*h[ồo]ng/i.test(name);
-    if (!isKpi && !isCom && !isCfg && !isOut) return;
+    var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name), isOut = /^đ[ầa]u\s*ra/i.test(name), isOrd = /^đ[ơo]n\s*h[àa]ng/i.test(name);
+    var isKpi = !isCfg && !isOut && !isOrd && /kpi/i.test(name), isCom = !isCfg && !isOut && !isOrd && /hoa\s*h[ồo]ng/i.test(name);
+    if (!isKpi && !isCom && !isCfg && !isOut && !isOrd) return;
     try {
       var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), Math.max(1, sh.getLastColumn())).getDisplayValues();
       if (isCfg) {
         var kind = /th[àa]nh\s*vi[êe]n|nh[âa]n\s*s[ựu]/i.test(name) ? 'people' : /th[ươ]+ng\s*hi[ệe]u/i.test(name) ? 'brands' : /quy\s*tr[ìi]nh/i.test(name) ? 'workflows' : /kpi/i.test(name) ? 'kpi' : null;
         if (kind) out.config[kind] = out.config[kind].concat(SheetParser.parseConfig(kind, vals, { year: year_() }));
+        return;
+      }
+      if (isOrd) {
+        var tot = /t[ổo]ng/i.test(name);
+        out[tot ? 'orderTotals' : 'orders'] = out[tot ? 'orderTotals' : 'orders'].concat(SheetParser.parseConfig(tot ? 'orderTotals' : 'orders', vals, { year: year_() }).map(function (o) { o.src = name + ' · dòng ' + o.r; return o; }));
         return;
       }
       if (isOut) { out.outputs = out.outputs.concat(SheetParser.parseConfig('outputs', vals, { year: year_() }).map(function (o) { o.task.src = name + ' · dòng ' + o.task.id.split('-o').pop(); return o; })); return; }

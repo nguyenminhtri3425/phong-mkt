@@ -10,7 +10,7 @@
   /* ---- Thương hiệu & loại công việc ---- */
   var BRANDS = [
     { id: 'tps', name: 'Tân Phú Sơn', short: 'TPS', desc: 'Thương hiệu cá · website', color: '#1a8fd0' },
-    { id: 'radieux', name: 'Radieux', short: 'RDX', desc: 'Mỹ phẩm', color: '#e14b80' },
+    { id: 'radieux', name: 'RadieuX+', short: 'RDX', desc: 'Mỹ phẩm', color: '#e14b80' },
     { id: 'drlab', name: 'Dr+ Lab', short: 'DRL', desc: 'Mỹ phẩm', color: '#6a4ce2' },
     { id: 'synergie', name: 'Synergie', short: 'SYN', desc: 'Mỹ phẩm', color: '#b9852a' },
     { id: 'chung', name: 'Chung / nội bộ', short: 'HS', desc: 'Việc chung của công ty', color: '#8a93a6' }
@@ -247,7 +247,9 @@
     });
     return list.concat(extra);
   }
-  var api = { attachOutputs: attachOutputs, setBrands: setBrands, brandFromName: brandFromName, redetect: redetect, BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };
+  /** Việc trực hằng ngày (trực page, trực sàn…): không tính là bài/đầu ra, không rải lên lịch. */
+  function isDaily(t) { return /^\s*(trực|trưc)\s|hằng ngày|hàng ngày|daily/i.test(String((t && t.t) || '')); }
+  var api = { isDaily: isDaily, attachOutputs: attachOutputs, setBrands: setBrands, brandFromName: brandFromName, redetect: redetect, BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MktOps = api;
 })(this);
