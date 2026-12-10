@@ -178,7 +178,38 @@
   }
 
 
-  var api = { setBrands: setBrands, brandFromName: brandFromName, redetect: redetect, BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };
+  /**
+   * Gộp các dòng tab "ĐẦU RA" vào việc đã có trong tab tháng (cùng người, cùng loại việc, thương hiệu khớp hoặc "chung",
+   * còn chỗ theo Số lượng) để không đếm một bài hai lần. Dòng không khớp việc nào thì thành việc mới.
+   */
+  function attachOutputs(list, outs) {
+    var used = {}, extra = [];
+    var norm = function (x) { return normTask(JSON.parse(JSON.stringify(x))); };
+    var cache = {};
+    (outs || []).forEach(function (o) {
+      var on = norm(o), ty = workType(on), best = null, score = 0;
+      list.forEach(function (t) {
+        if (t.p !== o.p || String(t.src || '').indexOf('Sheet') !== 0) return;
+        var tn = cache[t.id] || (cache[t.id] = norm(t));
+        if (workType(tn) !== ty || (used[t.id] || 0) >= (t.q || 1)) return;
+        var sc = tn.b === on.b ? 2 : (tn.b === 'chung' || on.b === 'chung') ? 1 : 0;
+        if (sc && t.q) sc += 0.5;
+        if (sc > score) { score = sc; best = t; }
+      });
+      if (!best) { extra.push(o); return; }
+      used[best.id] = (used[best.id] || 0) + 1;
+      best.outs = (best.outs || []).concat([{ t: o.t, link: o.link || null, d: o.d || [], s: o.s, src: o.src, note: o.note || null }]);
+      if (!best.link && o.link) best.link = o.link;
+      if (!best.bs && o.bs && cache[best.id].b === 'chung' && on.b !== 'chung') best.bs = o.bs;
+    });
+    list.forEach(function (t) {
+      if (!t.outs || t.s !== 'todo') return;
+      var done = t.outs.filter(function (x) { return x.s === 'done'; }).length;
+      t.s = done >= (t.q || 1) ? 'done' : done ? 'doing' : t.s;
+    });
+    return list.concat(extra);
+  }
+  var api = { attachOutputs: attachOutputs, setBrands: setBrands, brandFromName: brandFromName, redetect: redetect, BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MktOps = api;
 })(this);

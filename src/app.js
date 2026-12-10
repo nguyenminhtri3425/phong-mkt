@@ -395,7 +395,7 @@
   function passText(t) {
     var q = S.f.q.trim().toLowerCase();
     if (!q) return true;
-    return (t.t + ' ' + t.c + ' ' + t.p + ' ' + brandOf(t).name + ' ' + (t.link || '') + ' ' + (t.rv || '') + ' ' + (t.prj || '') + ' ' + (t.wn || '') + ' ' + (t.wo || '')).toLowerCase().indexOf(q) >= 0;
+    return (t.t + ' ' + t.c + ' ' + t.p + ' ' + brandOf(t).name + ' ' + (t.link || '') + ' ' + (t.rv || '') + ' ' + (t.outs ? t.outs.map(function (x) { return x.t + ' ' + (x.link || ''); }).join(' ') : '') + ' ' + (t.prj || '') + ' ' + (t.wn || '') + ' ' + (t.wo || '')).toLowerCase().indexOf(q) >= 0;
   }
   function passStatus(t, k) {
     var s = S.f.status;
@@ -1204,7 +1204,10 @@
     if (prjOf(t)) meta.push(prjPill(t));
     if (isOpen(t) && waitOf(t)) meta.push(waitPill(t));
     if (late) meta.push('<span class="pill late">Trễ hạn</span>');
-    if (t.link) meta.push('<a href="' + esc(t.link) + '" target="_blank" rel="noopener">' + 'Link ↗</a>');
+    if (t.outs && t.outs.length) {
+      var nl = t.outs.filter(function (x) { return x.link; });
+      meta.push('<span class="pill out" title="Bài ghi ở tab ĐẦU RA">' + t.outs.length + (t.q ? '/' + t.q : '') + ' bài đã ghi</span>' + nl.slice(0, 6).map(function (x, i) { return ' <a href="' + esc(x.link) + '" target="_blank" rel="noopener" title="' + esc(x.t) + '">' + (i + 1) + ' ↗</a>'; }).join(''));
+    } else if (t.link) meta.push('<a href="' + esc(t.link) + '" target="_blank" rel="noopener">' + 'Link ↗</a>');
     if (t.cm && t.cm.length) meta.push(t.cm.length + ' ghi chú');
     if (t.note) meta.push('Lưu ý: ' + esc(trunc(t.note, 60)));
     if (t.rec) meta.push('↻ Lặp lại');
@@ -1390,6 +1393,7 @@
       '<div class="row2"><div class="field"><span>Số lượng</span><input name="q" type="number" min="0" step="any" value="' + esc(t.q == null ? '' : t.q) + '"' + (ro ? ' disabled' : '') + '></div>' +
       '<div class="field"><span>Link (Drive, bài đăng…)</span><input name="link" type="url" value="' + esc(t.link || '') + '" placeholder="https://"' + (ro ? ' disabled' : '') + '></div></div>' +
       '<label class="check-row"><input type="checkbox" name="rec"' + (t.rec ? ' checked' : '') + (ro ? ' disabled' : '') + '> Việc lặp lại hằng tháng (dùng khi tạo tháng mới)</label>' +
+      (t.outs && t.outs.length ? '<div class="field"><span>Bài đã ghi ở tab ĐẦU RA (' + t.outs.length + (t.q ? '/' + t.q : '') + ')</span><div class="comments">' + t.outs.map(function (x) { return '<div class="comment"><small>' + esc((x.d && x.d.length ? 'Ngày ' + x.d.join(', ') + ' · ' : '') + stL(x.s, t.p) + (x.note ? ' · ' + x.note : '')) + '</small>' + (x.link ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener">' + esc(x.t) + ' ↗</a>' : esc(x.t)) + '</div>'; }).join('') + '</div></div>' : '') +
       (t.note ? '<div class="field"><span>Lưu ý từ sheet</span><div class="comment">' + esc(t.note) + '</div></div>' : '') +
       (!isNew ? '<div class="field"><span>Ghi chú / bình luận</span><div class="comments">' + (t.cm || []).map(function (c) { return '<div class="comment"><small>' + esc((c.by || 'Ẩn danh') + ' · ' + c.at) + '</small>' + esc(c.text) + '</div>'; }).join('') + '</div>' + (ro ? '' : '<textarea name="cm" rows="2" placeholder="Thêm ghi chú…"></textarea>') + '</div>' : '') +
       (!isNew && t.hist && t.hist.length ? '<div class="field"><span>Lịch sử trạng thái</span><div class="hist">' + t.hist.slice().reverse().map(function (h) { var d = new Date(h.at); return '<div>' + d.toLocaleString('vi-VN') + ' — ' + (h.by ? esc(h.by) + ': ' : '') + (ST[h.f] ? stL(h.f) : h.f) + ' → ' + stL(h.to) + '</div>'; }).join('') + '</div></div>' : '') +

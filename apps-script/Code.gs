@@ -246,7 +246,10 @@ function applyConfig_() {
 /** Task của một tháng = tab "Tháng N" + các dòng của tab "ĐẦU RA - …" thuộc tháng đó (team không phải sửa tab tháng). */
 function sheetTasks_(k, tab) {
   var list = tab ? SheetParser.parseMonthSheet(gridFromSheet_(tab), { year: year_() }).tasks : [];
-  try { extras_().outputs.forEach(function (o) { if (o.m === k) list.push(JSON.parse(JSON.stringify(o.task))); }); } catch (e) { console.warn('đầu ra: ' + e); }
+  try {
+    var outs = extras_().outputs.filter(function (o) { return o.m === k; }).map(function (o) { return JSON.parse(JSON.stringify(o.task)); });
+    list = MktOps.attachOutputs(list, outs);
+  } catch (e) { console.warn('đầu ra: ' + e); }
   return list;
 }
 
@@ -276,7 +279,7 @@ function mergeFromSheet_(list, parsed) {
     if (!cur) cur = byKey[key(p)];
     if (!cur) { list.push(MktOps.normTask(p)); added++; return; }
     var changed = false;
-    ['c', 'q', 'link', 'note'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
+    ['c', 'q', 'link', 'note', 'outs'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
     if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && (cur.src.indexOf('Sheet') === 0 || /^(tab\s*)?đ[ầa]u\s*ra/i.test(cur.src))) { cur.d = p.d; changed = true; }
     if (cur.s === 'todo' && p.s !== 'todo') { cur.s = p.s; changed = true; }
     if ((p.bs || '') !== (cur.bs || '')) { if (p.bs) cur.bs = p.bs; else delete cur.bs; changed = true; }
