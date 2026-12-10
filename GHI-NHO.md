@@ -44,7 +44,10 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Cột "Hình ảnh" là link file ảnh trên Drive. Dashboard lấy ảnh qua đường thumbnail, nên thư mục ảnh phải để chế độ "Bất kỳ ai có đường liên kết".
 - Ảnh và bảng giá **chỉ hiện ở trang Thương hiệu**: dải ảnh sản phẩm ở đầu thẻ từng thương hiệu và mục "Bảng giá sản phẩm" bên dưới.
 - Bản demo public chỉ dùng tên và giá giả, không có ảnh thật, không có giá thật.
-- Ảnh đang ghép tạm, cần chủ dự án xác nhận: PROPOLIS SOLUTION (file "pH BALANCING SERUM"), AYA CREAM PEEL SET (file "Peel Vi Tảo"), HYDRA-15 SOOTHING TONER 1000ml (file "HYDRA15 TONER").
+- Ảnh ghép khác tên file, chủ dự án đã xác nhận đúng: PROPOLIS SOLUTION = file "pH BALANCING SERUM"; AYA CREAM PEEL SET = file "Peel Vi Tảo"; HYDRA-15 SOOTHING TONER 1000ml = file "HYDRA15 TONER".
+- Bảng thứ 2 của RadieuX+ (file Excel ghi nhầm "HÀNG BÔI THOA") là nhóm **Filler & tiêm**. "Radibella Premium lim Liquid" = **Film Liquid**.
+- INTENSIVE EYE (Dr+ Lab) **đã ngưng bán**: có ảnh trong Drive nhưng không đưa vào bảng giá.
+- Danh sách còn thiếu ghi ở cột J–K của tab bảng giá (dashboard không đọc vùng này): 6 sản phẩm chưa có hình (HYDRA-15 SOOTHING AMPOULE, PLLA with HA, Purified PLLA with HA, ISOTONIC SODIUM CHLORIDE INJ, Hidr (PDRN), RADIBELLA); Tân Phú Sơn và Synergie chưa có bảng giá lẫn hình. Dashboard hiện nhãn vàng "N sản phẩm chưa có hình".
 
 ## Giao diện
 

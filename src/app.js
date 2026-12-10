@@ -1007,10 +1007,11 @@
           }).join('') + '</div>';
         }).join('') + '</div>';
     }).join('');
-    var miss = all.filter(function (p) { return p.price == null; }).length;
+    var miss = all.filter(function (p) { return p.price == null; }).length, noImg = all.filter(function (p) { return !p.img; });
     return '<section class="card price-card" style="margin-top:16px">' + head +
       '<div class="toolbar"><label class="sr-only" for="price-q">Tìm sản phẩm</label><input id="price-q" class="chip-btn" type="search" placeholder="Tìm tên sản phẩm, dung tích…">' +
-      (miss ? '<span class="pill chk">' + miss + ' sản phẩm chưa có giá</span>' : '') + '</div>' +
+      (miss ? '<span class="pill chk">' + miss + ' sản phẩm chưa có giá</span>' : '') +
+      (noImg.length ? '<span class="pill chk" title="' + esc(noImg.map(function (p) { return p.name + (p.size ? ' ' + p.size : ''); }).join('\n')) + '">' + noImg.length + ' sản phẩm chưa có hình</span>' : '') + '</div>' +
       (body || '<div class="empty">Thương hiệu đang lọc chưa có sản phẩm trong bảng giá</div>') + '</section>';
   }
   /* ---------- Thương hiệu ---------- */
