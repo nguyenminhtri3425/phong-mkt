@@ -23,7 +23,7 @@
 var STATE_SHEET = '_dashboard_state';
 var CHUNK = 45000; // giới hạn 50.000 ký tự / ô
 var CACHE_KEY = 'mkt_ref_v2';
-var EXTRA_KEY = 'mkt_extra_v1';
+var EXTRA_KEY = 'mkt_extra_v2';
 
 function props_() { return PropertiesService.getScriptProperties(); }
 function cfg_(k, d) { var v = props_().getProperty(k); return v == null || v === '' ? d : v; }
@@ -216,12 +216,14 @@ function extras_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get(EXTRA_KEY);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* đọc lại */ } }
-  var out = { kpiYear: [], commission: [], outputs: [], orders: [], orderTotals: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
+  var out = { kpiYear: [], commission: [], outputs: [], orders: [], orderTotals: [], prices: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
   ss_().getSheets().forEach(function (sh) {
     var name = sh.getName();
     var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name), isOut = /^đ[ầa]u\s*ra/i.test(name), isOrd = /^đ[ơo]n\s*h[àa]ng/i.test(name);
-    var isKpi = !isCfg && !isOut && !isOrd && /kpi/i.test(name), isCom = !isCfg && !isOut && !isOrd && /hoa\s*h[ồo]ng/i.test(name);
-    if (!isKpi && !isCom && !isCfg && !isOut && !isOrd) return;
+    var isPrice = /^b[ảa]ng\s*gi[áa]/i.test(name);
+    if (isPrice) isCfg = isOut = isOrd = false;
+    var isKpi = !isPrice && !isCfg && !isOut && !isOrd && /kpi/i.test(name), isCom = !isPrice && !isCfg && !isOut && !isOrd && /hoa\s*h[ồo]ng/i.test(name);
+    if (!isKpi && !isCom && !isCfg && !isOut && !isOrd && !isPrice) return;
     try {
       var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), Math.max(1, sh.getLastColumn())).getDisplayValues();
       if (isCfg) {
@@ -229,6 +231,7 @@ function extras_() {
         if (kind) out.config[kind] = out.config[kind].concat(SheetParser.parseConfig(kind, vals, { year: year_() }));
         return;
       }
+      if (isPrice) { out.prices = out.prices.concat(SheetParser.parseConfig('prices', vals).map(function (o) { o.sheet = name; o.gid = sh.getSheetId(); return o; })); return; }
       if (isOrd) {
         var tot = /t[ổo]ng/i.test(name);
         out[tot ? 'orderTotals' : 'orders'] = out[tot ? 'orderTotals' : 'orders'].concat(SheetParser.parseConfig(tot ? 'orderTotals' : 'orders', vals, { year: year_() }).map(function (o) { o.src = name + ' · dòng ' + o.r; return o; }));

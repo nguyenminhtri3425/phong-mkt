@@ -335,6 +335,13 @@
     }
     return out;
   }
+  /** Link ảnh Drive (…/file/d/ID/…, ?id=ID) → { id }; link ảnh khác → { url }; trống → null. */
+  function imageRef(v) {
+    v = String(v || '').trim(); if (!v) return null;
+    var m = /\/d\/([\w-]{20,})/.exec(v) || /[?&]id=([\w-]{20,})/.exec(v) || /^([\w-]{25,})$/.exec(v);
+    if (m) return { id: m[1] };
+    return /^https:\/\//i.test(v) ? { url: v } : null;
+  }
   function splitList(v, re) { return String(v || '').split(re || /[,;\n]+/).map(function (x) { return x.trim(); }).filter(String); }
   /** "12/2026", "Tháng 12/2026", "T12/2026", "2026-12" → "2026-12" */
   function monthKey(v, year) {
@@ -382,6 +389,12 @@
       if (!m || !o.person || (n == null && a == null)) return null;
       return { m: m, p: o.person, ch: o.channel || 'Khác', n: n, amount: a, note: o.note || '', r: o._r };
     }).filter(Boolean);
+    if (kind === 'prices') return readTable(grid, {
+      brand: /^thương hiệu/, line: /^dòng|^nhóm/, name: /^(tên sản phẩm|sản phẩm|tên)/, size: /^dung tích|^quy cách|^size/,
+      price: /^giá/, img: /^(hình|ảnh|link hình|link ảnh)/, note: /^ghi chú/, upd: /^(ngày )?cập nhật/
+    }).filter(function (o) { return o.name; }).map(function (o) {
+      return { b: o.brand || '', line: o.line || '', name: o.name, size: o.size || '', price: num(o.price), img: imageRef(o.img), note: o.note || '', upd: o.upd || '', r: o._r };
+    });
     if (kind === 'outputs') return readTable(grid, {
       month: /^tháng/, date: /^ngày/, person: /^(người|nhân viên)/, brand: /^thương hiệu/, type: /^loại/,
       title: /^(nội dung|tên|tiêu đề)/, link: /^link/, status: /^trạng thái/, note: /^ghi chú/

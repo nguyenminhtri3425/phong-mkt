@@ -9,27 +9,28 @@
 <meta name="copyright" content="© 2026 HomieSkin Marketing Team">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233b6ef5'/%3E%3Cpath d='M9 22V10h3v5h8v-5h3v12h-3v-4h-8v4z' fill='white'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23a8475f'/%3E%3Cpath d='M9 22V10h3v5h8v-5h3v12h-3v-4h-8v4z' fill='white'/%3E%3C/svg%3E">
 <style>
 /* HomieSkin · Dashboard tiến độ team Marketing
    © 2026 HomieSkin Marketing Team. Xem LICENSE. */
 
 :root {
   color-scheme: light dark;
-  --bg: #eef3fb;
-  --bg-grad: linear-gradient(180deg, #eaf1fc 0%, #f4f7fc 60%);
-  --card: #ffffff;
-  --card-2: #f6f8fc;
-  --line: #e6ebf3;
-  --grid: #edf0f5;
-  --ink: #141b2b;
-  --ink-2: #5b6579;
-  --ink-3: #8a93a6;
-  --brand: #3b6ef5;
-  --brand-soft: #e8efff;
-  --shadow: 0 1px 2px rgba(20, 30, 60, .04);
-  --shadow-lg: 0 12px 40px rgba(20, 30, 60, .14);
+  --bg: #faf6f1;
+  --bg-grad: radial-gradient(70% 50% at 100% 0%, #f7e3e4 0%, transparent 70%);
+  --card: #fffdfb;
+  --card-2: #f8f1ec;
+  --line: #eee3db;
+  --grid: #f2e9e2;
+  --ink: #2b1c23;
+  --ink-2: #6e5a63;
+  --ink-3: #9c8890;
+  --brand: #a8475f;
+  --gold: #a9823f;
+  --brand-soft: #f8e7eb;
+  --shadow: 0 1px 2px rgba(90, 40, 55, .05);
+  --shadow-lg: 0 14px 40px rgba(90, 40, 55, .14);
 
   /* Màu trạng thái — giữ nguyên như bản gốc */
   --st-done: #1f9d55;
@@ -39,21 +40,22 @@
   --st-cancel: #e4002b;
   --st-todo: #c9c9c9;
 
-  --tint-blue: #e8efff;
+  --tint-blue: #eaf0fb;
   --tint-green: #e3f6eb;
   --tint-yellow: #fff6d6;
   --tint-red: #fde7ea;
-  --tint-purple: #f0e9ff;
+  --tint-purple: #f4e9f3;
 
   --r: 16px;
   --r-sm: 10px;
   --sidebar: 252px;
-  font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Playfair Display", "Times New Roman", Georgia, serif;
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.45;
 }
-:root:where([data-theme="dark"]) { --bg: #0f141c; --bg-grad: linear-gradient(180deg, #111823 0%, #0f141c 60%); --card: #171e29; --card-2: #1d2532; --line: #273142; --grid: #232c3a; --ink: #e8edf5; --ink-2: #a3adbf; --ink-3: #77829a; --brand: #6f95ff; --brand-soft: #1e2a47; --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5); --tint-blue: #1d2947; --tint-green: #16301f; --tint-yellow: #33290d; --tint-red: #3a1a20; --tint-purple: #2a2040; }
-@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --bg: #0f141c; --bg-grad: linear-gradient(180deg, #111823 0%, #0f141c 60%); --card: #171e29; --card-2: #1d2532; --line: #273142; --grid: #232c3a; --ink: #e8edf5; --ink-2: #a3adbf; --ink-3: #77829a; --brand: #6f95ff; --brand-soft: #1e2a47; --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5); --tint-blue: #1d2947; --tint-green: #16301f; --tint-yellow: #33290d; --tint-red: #3a1a20; --tint-purple: #2a2040; } }
+:root:where([data-theme="dark"]) { --bg: #161117; --bg-grad: radial-gradient(70% 50% at 100% 0%, #2c1a26 0%, transparent 70%); --card: #1f181f; --card-2: #2a2029; --line: #382c36; --grid: #2e242d; --ink: #f5ebef; --ink-2: #c6b3bc; --ink-3: #8f7c87; --brand: #e59ab0; --gold: #d9b77a; --brand-soft: #3a2330; --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5); --tint-blue: #1f2638; --tint-green: #16301f; --tint-yellow: #33290d; --tint-red: #3a1a20; --tint-purple: #2e2033; }
+@media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --bg: #161117; --bg-grad: radial-gradient(70% 50% at 100% 0%, #2c1a26 0%, transparent 70%); --card: #1f181f; --card-2: #2a2029; --line: #382c36; --grid: #2e242d; --ink: #f5ebef; --ink-2: #c6b3bc; --ink-3: #8f7c87; --brand: #e59ab0; --gold: #d9b77a; --brand-soft: #3a2330; --shadow: 0 1px 2px rgba(0, 0, 0, .3); --shadow-lg: 0 12px 40px rgba(0, 0, 0, .5); --tint-blue: #1f2638; --tint-green: #16301f; --tint-yellow: #33290d; --tint-red: #3a1a20; --tint-purple: #2e2033; } }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
@@ -72,7 +74,7 @@ a { color: var(--brand); }
 :where(:root[data-theme="dark"]) .sidebar { background: rgba(23,30,41,.7); }
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .sidebar { background: rgba(23,30,41,.7); } }
 .logo { display: flex; align-items: center; gap: 10px; padding: 4px 10px 18px; font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
-.logo-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #5b8cff, #3b6ef5 55%, #7a5cff); font-size: 15px; }
+.logo-mark { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #d38b8f, #a8475f 55%, #6e2f4a); font-size: 15px; font-family: var(--serif); }
 .logo small { display: block; font-size: 11px; font-weight: 500; color: var(--ink-3); letter-spacing: 0; }
 .nav { display: flex; flex-direction: column; gap: 2px; }
 .nav button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); text-align: left; font-weight: 500; }
@@ -121,9 +123,9 @@ select.chip-btn { appearance: none; padding-right: 30px; background-image: url("
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 14px; }
 .filters:empty { display: none; }
 .fchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border-radius: 99px; background: var(--brand-soft); color: var(--brand); font-weight: 600; font-size: 13px; border: 0; }
-.fchip span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(59,110,245,.14); }
-:where(:root[data-theme="dark"]) .fchip span { background: rgba(111,149,255,.2); }
-@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .fchip span { background: rgba(111,149,255,.2); } }
+.fchip span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: rgba(168,71,95,.12); }
+:where(:root[data-theme="dark"]) .fchip span { background: rgba(229,154,176,.2); }
+@media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .fchip span { background: rgba(229,154,176,.2); } }
 .readonly-banner { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; background: var(--tint-yellow); color: #7a5b00; font-weight: 500; }
 :where(:root[data-theme="dark"]) .readonly-banner { color: #f5d77a; }
 @media (prefers-color-scheme: dark) { :where(:root:not([data-theme="light"])) .readonly-banner { color: #f5d77a; } }
@@ -488,7 +490,7 @@ dialog::backdrop { background: rgba(10, 16, 30, .45); backdrop-filter: blur(2px)
 .hb-n b { color: var(--ink); }
 
 .hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px; padding: 22px 24px; margin-bottom: 16px; border-radius: 20px; color: #fff; overflow: hidden;
-  background: radial-gradient(120% 140% at 100% 0%, #7a5cff 0%, transparent 55%), linear-gradient(135deg, #2f5fe0, #3b6ef5 45%, #5b4bd8); box-shadow: var(--shadow-lg); }
+  background: radial-gradient(90% 120% at 100% 0%, rgba(217,183,122,.55) 0%, transparent 55%), linear-gradient(135deg, #4a1f35, #8e3a57 50%, #b9707a); box-shadow: var(--shadow-lg); }
 .hero::after { content: ""; position: absolute; right: -60px; bottom: -80px; width: 260px; height: 260px; border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none; }
 .hero-main { display: flex; gap: 18px; align-items: flex-start; min-width: 0; }
 .hero-role { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: rgba(255,255,255,.18); }
@@ -685,6 +687,56 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .daily-chip svg { width: 13px; height: 13px; color: var(--pc); margin-left: 4px; }
 .who { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .avatar.ic svg { width: 46%; height: 46%; stroke-width: 2.2; }
+
+/* ---------- Phong cách mỹ phẩm: tiêu đề serif, chữ nội dung Be Vietnam Pro ---------- */
+.logo, .page-head h1, .hero h2, .card-head h2, .dlg-head h3, .price-brand h3, .bcard-head b {
+  font-family: var(--serif); font-weight: 600; letter-spacing: 0;
+}
+.page-head h1 { font-size: 28px; line-height: 1.15; }
+.hero h2 { font-size: 27px; }
+.card-head h2 { font-size: 18px; line-height: 1.25; }
+.dlg-head h3 { font-size: 20px; }
+.bcard-head b { font-size: 16.5px; line-height: 1.2; }
+.logo { font-size: 20px; font-weight: 700; }
+.logo small { font-family: "Be Vietnam Pro", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; }
+.card-head p, .page-head p { line-height: 1.5; }
+.stat .val, .kpi-big b, .hero-side b, .outs b { font-weight: 700; letter-spacing: -.01em; }
+.bmark { letter-spacing: .06em; }
+@media (max-width: 760px) {
+  .page-head h1 { font-size: 22px; }
+  .hero h2 { font-size: 22px; }
+  .card-head h2 { font-size: 16.5px; }
+}
+
+/* ---------- Thẻ thương hiệu: ảnh sản phẩm làm nền ---------- */
+.bcard.has-bg { padding-top: 0; }
+.bcard-bg { position: relative; display: flex; height: 112px; margin: 0 -18px; overflow: hidden; pointer-events: none;
+  background: color-mix(in srgb, var(--bc) 14%, var(--card-2)); }
+.bcard-bg img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; object-position: center 35%; }
+.bcard-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, var(--card) 100%); }
+.bcard.has-bg .bcard-band { z-index: 1; }
+
+/* ---------- Bảng giá ---------- */
+.price-card .toolbar input { min-width: min(320px, 100%); }
+.price-brand { margin-top: 18px; }
+.price-brand h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 20px; }
+.price-brand h3 .bmark { min-width: 34px; height: 34px; border-radius: 10px; font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 11px; }
+.price-brand h3 .n { font-family: "Be Vietnam Pro", system-ui, sans-serif; font-size: 12px; font-weight: 500; color: var(--ink-3); }
+.price-brand h4 { margin: 14px 0 8px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gold); }
+.price-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-top: 8px; }
+.ptile { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); transition: transform .15s, box-shadow .15s; }
+.ptile:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.ptile[hidden], .price-brand[hidden], .price-grid[hidden], .price-card h4[hidden] { display: none; }
+.ptile-img { position: relative; aspect-ratio: 1 / 1; display: grid; place-items: center;
+  background: radial-gradient(80% 80% at 50% 40%, color-mix(in srgb, var(--bc) 8%, var(--card)) 0%, color-mix(in srgb, var(--bc) 22%, var(--card-2)) 100%); }
+.ptile-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ptile-ph { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--bc); opacity: .5; }
+.ptile-body { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; flex: 1; }
+.ptile-body b { font-size: 12.5px; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ptile-body span { font-size: 11.5px; color: var(--ink-3); }
+.ptile-body em { margin-top: auto; padding-top: 6px; font-style: normal; font-weight: 700; font-size: 14px; color: var(--brand); font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .price-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+.ptile-body em.nop { color: var(--ink-3); font-weight: 500; font-size: 12.5px; }
 
 </style>
 </head>
@@ -991,7 +1043,7 @@ window.MKT_CONFIG = Object.assign({
   };
   var PRIORITY = { high: 'Cao', med: 'Trung bình', low: 'Thấp' };
   var KNOWN_PEOPLE = ['Ngọc Ngân', 'Minh Thư', 'Sỹ Hoàng', 'Viễn Khương', 'Bình An', 'Bích Ngọc', 'Hữu Tính'];
-  var AVATAR_COLORS = ['#3b6ef5', '#1f9d55', '#c2541a', '#7a5cff', '#0f9fb0', '#c2417a', '#6b7a1f', '#8a5a2b', '#4b5563'];
+  var AVATAR_COLORS = ['#3d63c9', '#1f9d55', '#c2541a', '#7a5cff', '#0f9fb0', '#c2417a', '#6b7a1f', '#8a5a2b', '#4b5563'];
   var WORKFLOWS = {
     video: { name: 'Video sản phẩm', cat: 'Video', steps: ['Kịch bản', 'Quay', 'Dựng', 'Duyệt', 'Đăng'] },
     reels: { name: 'Video ngắn / Reels', cat: 'Video', steps: ['Ý tưởng & hook', 'Quay', 'Dựng + phụ đề', 'Duyệt', 'Đăng TikTok/Reels'] },
@@ -1947,15 +1999,54 @@ window.MKT_CONFIG = Object.assign({
       '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>' + historyCard(k);
   }
 
+  /* ---------- Bảng giá (tab "BẢNG GIÁ - …" trên Sheet; chỉ hiện ở trang Thương hiệu) ---------- */
+  function imgSrc(ref, w) { return !ref ? '' : ref.id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(ref.id) + '&sz=w' + (w || 400) : ref.url || ''; }
+  /** Ảnh lỗi (file chưa chia sẻ, link sai) thì ẩn đi, chỉ còn nền màu thương hiệu. */
+  function prodImg(ref, w) { var u = imgSrc(ref, w); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : ''; }
+  function pricesBy() {
+    var out = {};
+    ((S.extra && S.extra.prices) || []).forEach(function (p) { var b = OPS.brandFromName(p.b) || 'chung'; (out[b] = out[b] || []).push(p); });
+    return out;
+  }
+  function priceUrl() {
+    var l = (S.extra && S.extra.prices) || [];
+    return CFG.SHEET_URL + (l.length && l[0].gid != null ? '#gid=' + l[0].gid : '');
+  }
+  function priceSection() {
+    var by = pricesBy(), all = (S.extra && S.extra.prices) || [];
+    var head = '<div class="card-head"><div><h2>Bảng giá sản phẩm</h2><p>Giá bán lẻ lấy từ tab “BẢNG GIÁ - Sản phẩm” trên Sheet. Team sửa giá ở đó, dashboard tự cập nhật.</p></div>' +
+      '<a class="btn sm" href="' + esc(priceUrl()) + '" target="_blank" rel="noopener">Sửa bảng giá ↗</a></div>';
+    if (!all.length) return '<section class="card" style="margin-top:16px">' + head + '<div class="empty">Chưa có bảng giá. Tạo tab “BẢNG GIÁ - Sản phẩm” với các cột: Thương hiệu, Dòng sản phẩm, Tên sản phẩm, Dung tích, Giá bán lẻ (đ), Hình ảnh (link Drive), Ghi chú.</div></section>';
+    var show = BRANDS.filter(function (b) { return by[b.id] && (!S.f.brand || S.f.brand === b.id); });
+    var body = show.map(function (b) {
+      var groups = {}, order = [];
+      by[b.id].forEach(function (p) { var g = p.line || ''; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
+      return '<div class="price-brand" style="--bc:' + b.color + '"><h3><span class="bmark">' + esc(b.short) + '</span>' + esc(b.id === 'chung' ? 'Chung' : b.name) + ' <span class="n">' + by[b.id].length + ' sản phẩm</span></h3>' +
+        order.map(function (g) {
+          return (g ? '<h4>' + esc(g) + '</h4>' : '') + '<div class="price-grid">' + groups[g].map(function (p) {
+            var k = (p.name + ' ' + p.size + ' ' + p.line + ' ' + p.note).toLowerCase();
+            return '<div class="ptile" data-k="' + esc(k) + '" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><div class="ptile-img"><span class="ptile-ph">' + esc(b.short) + '</span>' + prodImg(p.img, 400) + '</div>' +
+              '<div class="ptile-body"><b>' + esc(p.name) + '</b><span>' + esc(p.size || ' ') + '</span>' + (p.price != null ? '<em>' + fmtN(p.price) + 'đ</em>' : '<em class="nop">Chưa có giá</em>') + '</div></div>';
+          }).join('') + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    var miss = all.filter(function (p) { return p.price == null; }).length;
+    return '<section class="card price-card" style="margin-top:16px">' + head +
+      '<div class="toolbar"><label class="sr-only" for="price-q">Tìm sản phẩm</label><input id="price-q" class="chip-btn" type="search" placeholder="Tìm tên sản phẩm, dung tích…">' +
+      (miss ? '<span class="pill chk">' + miss + ' sản phẩm chưa có giá</span>' : '') + '</div>' +
+      (body || '<div class="empty">Thương hiệu đang lọc chưa có sản phẩm trong bảng giá</div>') + '</section>';
+  }
   /* ---------- Thương hiệu ---------- */
   function viewBrands() {
-    var k = S.month, list = filtered(k, ['brand', 'status']);
+    var k = S.month, list = filtered(k, ['brand', 'status']), prices = pricesBy();
     var cards = BRANDS.map(function (b) {
       var l = list.filter(function (t) { return t.b === b.id; }), c = stats(l, k);
       var pc = countBy(l, function (t) { return t.p; }), tc = countBy(l, workType);
       var topT = Object.keys(tc).sort(function (a, x) { return tc[x] - tc[a]; }).slice(0, 3);
       var recent = l.filter(function (t) { return t.s !== 'cancel'; }).slice(0, 3);
-      return '<div class="card bcard" style="--bc:' + b.color + '"><div class="bcard-band"></div><div class="bcard-head"><span class="bmark">' + esc(b.short) + '</span><div><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span></div><span class="pc">' + c.pct + '%</span></div>' +
+      var pics = (prices[b.id] || []).filter(function (p) { return p.img; }).slice(0, 3);
+      var bg = pics.length ? '<div class="bcard-bg" aria-hidden="true">' + pics.map(function (p) { return prodImg(p.img, 240); }).join('') + '</div>' : '';
+      return '<div class="card bcard' + (pics.length ? ' has-bg' : '') + '" style="--bc:' + b.color + '"><div class="bcard-band"></div>' + bg + '<div class="bcard-head"><span class="bmark">' + esc(b.short) + '</span><div><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span></div><span class="pc">' + c.pct + '%</span></div>' +
         '<div class="bar stack">' + STATUSES.map(function (s) { return c[s] ? '<i style="width:' + (c[s] / c.total * 100) + '%;background:' + ST[s].color + '" title="' + esc(stL(s)) + ': ' + c[s] + '"></i>' : ''; }).join('') + '</div>' +
         '<div class="pcard-nums"><div><b>' + c.total + '</b><span>Task</span></div><div><b>' + c.done + '</b><span>Xong</span></div><div><b style="color:' + (c.late ? 'var(--st-cancel)' : 'inherit') + '">' + c.late + '</b><span>Trễ</span></div></div>' +
         '<div class="bcard-ppl">' + Object.keys(pc).sort(function (a, x) { return pc[x] - pc[a]; }).map(function (p) { return '<span title="' + esc(p) + '">' + avatar(p, 'xs') + esc(shortName(p)) + ' · ' + pc[p] + '</span>'; }).join('') + '</div>' +
@@ -1984,7 +2075,7 @@ window.MKT_CONFIG = Object.assign({
       '</tbody></table></div></div>' : '';
     var pj = projectCards(everyTask(true));
     var pjCard = pj ? '<section class="card history" style="margin-top:16px"><div class="card-head"><div><h2>Dự án theo thương hiệu</h2><p>Gom các việc cùng dự án ở mọi tháng, kể cả việc đã xong và việc đang chờ người khác</p></div></div>' + pj + '</section>' : '';
-    return '<div class="grid brand-grid">' + cards + '</div>' + pjCard + matrix + unCard + trend;
+    return '<div class="grid brand-grid">' + cards + '</div>' + priceSection() + pjCard + matrix + unCard + trend;
   }
   function bulkBrand() {
     var ids = $$('.brand-cb').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -2667,7 +2758,16 @@ window.MKT_CONFIG = Object.assign({
     if (el.getAttribute('data-act') === 'status') setStatus(el.getAttribute('data-id'), el.value);
   });
   var onSearch = debounce(function (v) { S.f.q = v; render(); }, 180);
-  document.addEventListener('input', function (e) { if (e.target.id === 'q') onSearch(e.target.value); });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') onSearch(e.target.value);
+    if (e.target.id === 'price-q') filterPrices(e.target.value);
+  });
+  function filterPrices(v) {
+    var q = String(v || '').trim().toLowerCase();
+    $$('.ptile').forEach(function (el) { el.hidden = !!q && el.getAttribute('data-k').indexOf(q) < 0; });
+    $$('.price-card .price-grid').forEach(function (g) { var none = !g.querySelector('.ptile:not([hidden])'); g.hidden = none; var h = g.previousElementSibling; if (h && h.tagName === 'H4') h.hidden = none; });
+    $$('.price-brand').forEach(function (bx) { bx.hidden = !bx.querySelector('.ptile:not([hidden])'); });
+  }
   document.addEventListener('keydown', function (e) {
     var typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || dlg.open;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); doUndo(); }

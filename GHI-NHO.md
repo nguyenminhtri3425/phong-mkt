@@ -38,6 +38,19 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
   - (c) tab "ĐƠN HÀNG - Tổng tháng": số chính thức theo người + kênh.
 - (a) + (b) = số chi tiết. Có (c) thì lấy (c), và hiện nhãn vàng "Chi tiết ghi X đơn" khi lệch. Đây là cùng cơ chế kiểm tra.
 
+## Bảng giá & hình sản phẩm
+
+- Tab "BẢNG GIÁ - Sản phẩm" là bảng giá bán lẻ team tự cập nhật. Lấy từ file "BẢNG GIÁ BÁN LẺ.xlsx" trong thư mục Drive "HÌNH ẢNH SẢN PHẨM + BẢNG GIÁ" (đã chép sang ngày 10/12/2026). Từ nay sửa giá ở tab này, không ở file Excel.
+- Cột "Hình ảnh" là link file ảnh trên Drive. Dashboard lấy ảnh qua đường thumbnail, nên thư mục ảnh phải để chế độ "Bất kỳ ai có đường liên kết".
+- Ảnh và bảng giá **chỉ hiện ở trang Thương hiệu**: dải ảnh sản phẩm ở đầu thẻ từng thương hiệu và mục "Bảng giá sản phẩm" bên dưới.
+- Bản demo public chỉ dùng tên và giá giả, không có ảnh thật, không có giá thật.
+- Ảnh đang ghép tạm, cần chủ dự án xác nhận: PROPOLIS SOLUTION (file "pH BALANCING SERUM"), AYA CREAM PEEL SET (file "Peel Vi Tảo"), HYDRA-15 SOOTHING TONER 1000ml (file "HYDRA15 TONER").
+
+## Giao diện
+
+- Phong cách mỹ phẩm: nền kem, chủ đạo hồng đất, điểm nhấn vàng champagne; chế độ tối nền tím mận. Màu trạng thái giữ nguyên.
+- Font: tiêu đề **Playfair Display** (serif), chữ nội dung và số **Be Vietnam Pro**. Cả hai có đủ dấu tiếng Việt.
+
 ## Quyết định đã chốt
 
 - Bài người A viết, người B sửa rồi đăng: **tính cho người viết khi bài đã đăng**. Trước đó để "Chờ đăng". Phần sửa bài của B ghi thành việc riêng, loại "Biên tập", không cộng vào chỉ tiêu bài viết của B.

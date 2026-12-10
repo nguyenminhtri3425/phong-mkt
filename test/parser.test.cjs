@@ -357,3 +357,17 @@ test('ĐƠN HÀNG tabs and commission person/channel', () => {
   const O = require('../src/ops.js');
   assert.equal(O.isDaily({ t: 'Trực page phản hồi khách hàng' }), true); assert.equal(O.isDaily({ t: 'Quản lý fanpage' }), false);
 });
+
+test('BẢNG GIÁ tab: price, Drive image id, brand mapping', () => {
+  const H = ['Thương hiệu', 'Dòng sản phẩm', 'Tên sản phẩm', 'Dung tích', 'Giá bán lẻ (đ)', 'Hình ảnh (link Drive)', 'Ghi chú', 'Ngày cập nhật'];
+  const g = [['BẢNG GIÁ SẢN PHẨM · giá bán lẻ'], ['Team cập nhật giá…'], H,
+    ['RadieuX+', 'Hàng bôi thoa', 'AQUA BOOST SERUM', '30ml', '990.000', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view?usp=drivesdk', '', '09/12/2026'],
+    ['Dr+ Lab', '', 'pH BALANCING TONER', '150ml', '805.000đ', 'https://drive.google.com/open?id=1ZyXwVuTsRqPoNmLkJiHgFeDcBa987654', '', ''],
+    ['Dr+ Lab', '', 'HYDRA-15 SOOTHING AMPOULE', '150ml', '', '', 'Chưa có hình', ''], ['', '', '', '', '', '', '', '']];
+  const r = P.parseConfig('prices', g);
+  assert.equal(r.length, 3);
+  assert.deepEqual(r.map(p => p.price), [990000, 805000, null]);
+  assert.deepEqual(r.map(p => p.img && p.img.id), ['1AbCdEfGhIjKlMnOpQrStUvWxYz012345', '1ZyXwVuTsRqPoNmLkJiHgFeDcBa987654', null]);
+  assert.equal(r[0].line, 'Hàng bôi thoa'); assert.equal(r[0].r, 4);
+  assert.equal(O.brandFromName(r[0].b), 'radieux'); assert.equal(O.brandFromName(r[1].b), 'drlab');
+});

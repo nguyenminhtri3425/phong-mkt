@@ -86,6 +86,15 @@ const demo = {
       { m: '2026-12', p: 'Minh Thư', ch: 'Shopee', n: 3, amount: 4100000 },
       { m: '2026-12', p: 'Ngọc Ngân', ch: 'Fanpage', n: 2, amount: 5330000 }
     ],
+    // Giống tab "BẢNG GIÁ - Sản phẩm" (tên và giá giả, không có ảnh thật)
+    prices: [
+      ['Radieux', 'Hàng bôi thoa', 'Serum cấp ẩm (demo)', '30ml', 990000], ['Radieux', 'Hàng bôi thoa', 'Kem dưỡng trắng (demo)', '50ml', 690000],
+      ['Radieux', 'Hàng bôi thoa', 'Sữa rửa mặt tạo bọt (demo)', '100ml', 330000], ['Radieux', 'Hàng bôi thoa', 'Kem chống nắng (demo)', '50ml', 630000],
+      ['Radieux', 'Filler & tiêm', 'Filler HA (demo)', '', 1150000], ['Radieux', 'Filler & tiêm', 'Skin booster (demo)', '', null],
+      ['Dr Lab', '', 'Kem chống nắng Dr Lab (demo)', '50ml', 1100000], ['Dr Lab', '', 'Toner cân bằng (demo)', '150ml', 800000],
+      ['Dr Lab', '', 'Kem chấm mụn (demo)', '10gr', 290000], ['Dr Lab', 'Mặt nạ', 'Mặt nạ dẻo (demo)', '1kg', 2100000],
+      ['Synergie', '', 'Serum phục hồi (demo)', '30ml', 890000]
+    ].map(([b, line, name, size, price], i) => ({ b, line, name, size, price, img: null, note: '', upd: '', r: i + 4 })),
     // Giống các tab "CẤU HÌNH - …" trên Sheet (ô trống → dùng mặc định)
     config: {
       people: [], brands: [], workflows: [],

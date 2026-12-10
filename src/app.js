@@ -20,7 +20,7 @@
   };
   var PRIORITY = { high: 'Cao', med: 'Trung bình', low: 'Thấp' };
   var KNOWN_PEOPLE = ['Ngọc Ngân', 'Minh Thư', 'Sỹ Hoàng', 'Viễn Khương', 'Bình An', 'Bích Ngọc', 'Hữu Tính'];
-  var AVATAR_COLORS = ['#3b6ef5', '#1f9d55', '#c2541a', '#7a5cff', '#0f9fb0', '#c2417a', '#6b7a1f', '#8a5a2b', '#4b5563'];
+  var AVATAR_COLORS = ['#3d63c9', '#1f9d55', '#c2541a', '#7a5cff', '#0f9fb0', '#c2417a', '#6b7a1f', '#8a5a2b', '#4b5563'];
   var WORKFLOWS = {
     video: { name: 'Video sản phẩm', cat: 'Video', steps: ['Kịch bản', 'Quay', 'Dựng', 'Duyệt', 'Đăng'] },
     reels: { name: 'Video ngắn / Reels', cat: 'Video', steps: ['Ý tưởng & hook', 'Quay', 'Dựng + phụ đề', 'Duyệt', 'Đăng TikTok/Reels'] },
@@ -976,15 +976,54 @@
       '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>' + historyCard(k);
   }
 
+  /* ---------- Bảng giá (tab "BẢNG GIÁ - …" trên Sheet; chỉ hiện ở trang Thương hiệu) ---------- */
+  function imgSrc(ref, w) { return !ref ? '' : ref.id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(ref.id) + '&sz=w' + (w || 400) : ref.url || ''; }
+  /** Ảnh lỗi (file chưa chia sẻ, link sai) thì ẩn đi, chỉ còn nền màu thương hiệu. */
+  function prodImg(ref, w) { var u = imgSrc(ref, w); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : ''; }
+  function pricesBy() {
+    var out = {};
+    ((S.extra && S.extra.prices) || []).forEach(function (p) { var b = OPS.brandFromName(p.b) || 'chung'; (out[b] = out[b] || []).push(p); });
+    return out;
+  }
+  function priceUrl() {
+    var l = (S.extra && S.extra.prices) || [];
+    return CFG.SHEET_URL + (l.length && l[0].gid != null ? '#gid=' + l[0].gid : '');
+  }
+  function priceSection() {
+    var by = pricesBy(), all = (S.extra && S.extra.prices) || [];
+    var head = '<div class="card-head"><div><h2>Bảng giá sản phẩm</h2><p>Giá bán lẻ lấy từ tab “BẢNG GIÁ - Sản phẩm” trên Sheet. Team sửa giá ở đó, dashboard tự cập nhật.</p></div>' +
+      '<a class="btn sm" href="' + esc(priceUrl()) + '" target="_blank" rel="noopener">Sửa bảng giá ↗</a></div>';
+    if (!all.length) return '<section class="card" style="margin-top:16px">' + head + '<div class="empty">Chưa có bảng giá. Tạo tab “BẢNG GIÁ - Sản phẩm” với các cột: Thương hiệu, Dòng sản phẩm, Tên sản phẩm, Dung tích, Giá bán lẻ (đ), Hình ảnh (link Drive), Ghi chú.</div></section>';
+    var show = BRANDS.filter(function (b) { return by[b.id] && (!S.f.brand || S.f.brand === b.id); });
+    var body = show.map(function (b) {
+      var groups = {}, order = [];
+      by[b.id].forEach(function (p) { var g = p.line || ''; if (!groups[g]) { groups[g] = []; order.push(g); } groups[g].push(p); });
+      return '<div class="price-brand" style="--bc:' + b.color + '"><h3><span class="bmark">' + esc(b.short) + '</span>' + esc(b.id === 'chung' ? 'Chung' : b.name) + ' <span class="n">' + by[b.id].length + ' sản phẩm</span></h3>' +
+        order.map(function (g) {
+          return (g ? '<h4>' + esc(g) + '</h4>' : '') + '<div class="price-grid">' + groups[g].map(function (p) {
+            var k = (p.name + ' ' + p.size + ' ' + p.line + ' ' + p.note).toLowerCase();
+            return '<div class="ptile" data-k="' + esc(k) + '" title="' + esc(p.name + (p.note ? ' · ' + p.note : '')) + '"><div class="ptile-img"><span class="ptile-ph">' + esc(b.short) + '</span>' + prodImg(p.img, 400) + '</div>' +
+              '<div class="ptile-body"><b>' + esc(p.name) + '</b><span>' + esc(p.size || ' ') + '</span>' + (p.price != null ? '<em>' + fmtN(p.price) + 'đ</em>' : '<em class="nop">Chưa có giá</em>') + '</div></div>';
+          }).join('') + '</div>';
+        }).join('') + '</div>';
+    }).join('');
+    var miss = all.filter(function (p) { return p.price == null; }).length;
+    return '<section class="card price-card" style="margin-top:16px">' + head +
+      '<div class="toolbar"><label class="sr-only" for="price-q">Tìm sản phẩm</label><input id="price-q" class="chip-btn" type="search" placeholder="Tìm tên sản phẩm, dung tích…">' +
+      (miss ? '<span class="pill chk">' + miss + ' sản phẩm chưa có giá</span>' : '') + '</div>' +
+      (body || '<div class="empty">Thương hiệu đang lọc chưa có sản phẩm trong bảng giá</div>') + '</section>';
+  }
   /* ---------- Thương hiệu ---------- */
   function viewBrands() {
-    var k = S.month, list = filtered(k, ['brand', 'status']);
+    var k = S.month, list = filtered(k, ['brand', 'status']), prices = pricesBy();
     var cards = BRANDS.map(function (b) {
       var l = list.filter(function (t) { return t.b === b.id; }), c = stats(l, k);
       var pc = countBy(l, function (t) { return t.p; }), tc = countBy(l, workType);
       var topT = Object.keys(tc).sort(function (a, x) { return tc[x] - tc[a]; }).slice(0, 3);
       var recent = l.filter(function (t) { return t.s !== 'cancel'; }).slice(0, 3);
-      return '<div class="card bcard" style="--bc:' + b.color + '"><div class="bcard-band"></div><div class="bcard-head"><span class="bmark">' + esc(b.short) + '</span><div><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span></div><span class="pc">' + c.pct + '%</span></div>' +
+      var pics = (prices[b.id] || []).filter(function (p) { return p.img; }).slice(0, 3);
+      var bg = pics.length ? '<div class="bcard-bg" aria-hidden="true">' + pics.map(function (p) { return prodImg(p.img, 240); }).join('') + '</div>' : '';
+      return '<div class="card bcard' + (pics.length ? ' has-bg' : '') + '" style="--bc:' + b.color + '"><div class="bcard-band"></div>' + bg + '<div class="bcard-head"><span class="bmark">' + esc(b.short) + '</span><div><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span></div><span class="pc">' + c.pct + '%</span></div>' +
         '<div class="bar stack">' + STATUSES.map(function (s) { return c[s] ? '<i style="width:' + (c[s] / c.total * 100) + '%;background:' + ST[s].color + '" title="' + esc(stL(s)) + ': ' + c[s] + '"></i>' : ''; }).join('') + '</div>' +
         '<div class="pcard-nums"><div><b>' + c.total + '</b><span>Task</span></div><div><b>' + c.done + '</b><span>Xong</span></div><div><b style="color:' + (c.late ? 'var(--st-cancel)' : 'inherit') + '">' + c.late + '</b><span>Trễ</span></div></div>' +
         '<div class="bcard-ppl">' + Object.keys(pc).sort(function (a, x) { return pc[x] - pc[a]; }).map(function (p) { return '<span title="' + esc(p) + '">' + avatar(p, 'xs') + esc(shortName(p)) + ' · ' + pc[p] + '</span>'; }).join('') + '</div>' +
@@ -1013,7 +1052,7 @@
       '</tbody></table></div></div>' : '';
     var pj = projectCards(everyTask(true));
     var pjCard = pj ? '<section class="card history" style="margin-top:16px"><div class="card-head"><div><h2>Dự án theo thương hiệu</h2><p>Gom các việc cùng dự án ở mọi tháng, kể cả việc đã xong và việc đang chờ người khác</p></div></div>' + pj + '</section>' : '';
-    return '<div class="grid brand-grid">' + cards + '</div>' + pjCard + matrix + unCard + trend;
+    return '<div class="grid brand-grid">' + cards + '</div>' + priceSection() + pjCard + matrix + unCard + trend;
   }
   function bulkBrand() {
     var ids = $$('.brand-cb').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
@@ -1696,7 +1735,16 @@
     if (el.getAttribute('data-act') === 'status') setStatus(el.getAttribute('data-id'), el.value);
   });
   var onSearch = debounce(function (v) { S.f.q = v; render(); }, 180);
-  document.addEventListener('input', function (e) { if (e.target.id === 'q') onSearch(e.target.value); });
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') onSearch(e.target.value);
+    if (e.target.id === 'price-q') filterPrices(e.target.value);
+  });
+  function filterPrices(v) {
+    var q = String(v || '').trim().toLowerCase();
+    $$('.ptile').forEach(function (el) { el.hidden = !!q && el.getAttribute('data-k').indexOf(q) < 0; });
+    $$('.price-card .price-grid').forEach(function (g) { var none = !g.querySelector('.ptile:not([hidden])'); g.hidden = none; var h = g.previousElementSibling; if (h && h.tagName === 'H4') h.hidden = none; });
+    $$('.price-brand').forEach(function (bx) { bx.hidden = !bx.querySelector('.ptile:not([hidden])'); });
+  }
   document.addEventListener('keydown', function (e) {
     var typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) || dlg.open;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); doUndo(); }
