@@ -34,5 +34,6 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Bài người A viết, người B sửa rồi đăng: **tính cho người viết khi bài đã đăng**. Trước đó để "Chờ đăng". Phần sửa bài của B ghi thành việc riêng, loại "Biên tập", không cộng vào chỉ tiêu bài viết của B.
 - Việc kéo dài sang tháng sau: dòng tháng trước để "Đang làm", ghi chú "Chuyển tiếp sang tháng …". Dòng tháng sau ghi chú "Tiếp tục từ tháng …".
 - Bài kế hoạch chưa có ngày: đề xuất ngày dự kiến để làm lịch, ghi chú "Ngày dự kiến, … xác nhận".
+- Video/bài **up lại** nội dung cũ: không tính là bài mới. Ở ĐẦU RA ghi loại "Đăng lại" kèm ghi chú "không tính vào …".
 - KPI tháng: loại việc không có trong kế hoạch thì **để trống**, không đặt chỉ tiêu.
 - Viết tắt hay gặp: HS = HomieSkin (công ty); TPS = Tân Phú Sơn; GCB = giấy công bố (làm với agency pháp lý); BS = bác sĩ (chương trình bác sĩ review sản phẩm); SRM = sữa rửa mặt.

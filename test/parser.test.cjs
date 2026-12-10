@@ -340,3 +340,8 @@ test('ĐẦU RA status: "Chờ đăng" is waiting, not done', () => {
   assert.deepEqual(P.parseConfig('outputs', g, { year: 2026 }).map(o => o.task.s), ['wait', 'wait', 'done', 'todo']);
 });
 
+test('"nội dung" is not video editing', () => {
+  const O = require('../src/ops.js');
+  assert.equal(O.workType({ c: 'Đăng lại', t: 'Up lại nội dung Synergie đã có' }), 'other');
+  assert.equal(O.workType({ c: '', t: 'Dựng video Super voulum' }), 'video');
+});
