@@ -52,6 +52,8 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 
 ## Giao diện
 
+- Lịch nội dung: **màu ô việc = màu trạng thái** (chưa viết, đang viết, chờ duyệt, chờ sửa, đã đăng, hủy; chữ theo nhãn riêng của từng người). **Màu người chỉ dùng cho icon của người đó** (Hoàng clapper, Thư micro, Ngân bút). Trên mobile mỗi chấm là 1 việc, màu theo trạng thái.
+
 - Phong cách mỹ phẩm: nền kem, chủ đạo hồng đất, điểm nhấn vàng champagne; chế độ tối nền tím mận. Màu trạng thái giữ nguyên.
 - Font: tiêu đề **Playfair Display** (serif), chữ nội dung và số **Be Vietnam Pro**. Cả hai có đủ dấu tiếng Việt.
 

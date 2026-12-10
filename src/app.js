@@ -1289,7 +1289,7 @@
     var d = list.filter(function (t) { return OPS.isDaily(t); });
     if (!d.length) return '';
     return '<div class="daily-strip"><span>' + icon('clock') + 'Việc hằng ngày (không rải lên lịch):</span>' + d.map(function (t) {
-      return '<button class="daily-chip" data-act="edit" data-id="' + esc(t.id) + '" style="--pc:' + personColor(t.p) + '"><b>' + esc(shortName(t.p)) + '</b>' + esc(t.t) + '</button>';
+      return '<button class="daily-chip st" data-act="edit" data-id="' + esc(t.id) + '" style="--c:' + ST[t.s].color + '" title="' + esc(t.p + ' · ' + stL(t.s, t.p)) + '">' + avatar(t.p, 'xxs') + '<b>' + esc(shortName(t.p)) + '</b>' + esc(t.t) + '</button>';
     }).join('') + '</div>';
   }
   function pad2(n) { return ('0' + n).slice(-2); }
@@ -1361,11 +1361,11 @@
       var cls = 'cal-day' + (d === td ? ' today' : '') + (S.f.day === d ? ' sel' : '');
       html += '<div class="' + cls + '" data-drop-day="' + d + '"><button class="cal-num" data-act="filter-day" data-day="' + d + '"><b>' + d + '</b><span>' + (items.length ? items.length + ' task' : '') + '</span></button>' +
         items.slice(0, 4).map(function (t) {
-          return '<button class="cal-chip" style="--c:' + ST[t.s].color + ';--pc:' + personColor(t.p) + '" draggable="' + (!ro) + '" data-drag-id="' + esc(t.id) + '" data-from-day="' + d + '" data-act="edit" data-id="' + esc(t.id) + '" title="' + esc(t.p + ': ' + t.t + ' (' + stL(t.s, t.p) + ')') + '"><span class="cal-who"><i></i>' + esc(shortName(t.p)) + '</span><span class="cal-t">' + esc(t.t) + '</span></button>';
-        }).join('') + (items.length ? '<span class="cal-dots" aria-hidden="true">' + uniq(items.map(function (t) { return t.p; })).map(function (p) { return '<i style="background:' + personColor(p) + '" title="' + esc(p) + '"></i>'; }).join('') + '</span>' : '') + (items.length > 4 ? '<button class="cal-more" data-act="filter-day" data-day="' + d + '">+' + (items.length - 4) + ' task khác</button>' : items.length ? '<button class="cal-more hide-desktop" data-act="filter-day" data-day="' + d + '" style="display:none">' + items.length + '</button>' : '') + '</div>';
+          return '<button class="cal-chip s-' + t.s + '" style="--c:' + ST[t.s].color + '" draggable="' + (!ro) + '" data-drag-id="' + esc(t.id) + '" data-from-day="' + d + '" data-act="edit" data-id="' + esc(t.id) + '" title="' + esc(t.p + ': ' + t.t + ' (' + stL(t.s, t.p) + ')') + '"><span class="cal-who">' + avatar(t.p, 'xxs') + '<b>' + esc(shortName(t.p)) + '</b><em>' + esc(stL(t.s, t.p)) + '</em></span><span class="cal-t">' + esc(t.t) + '</span></button>';
+        }).join('') + (items.length ? '<span class="cal-dots" aria-hidden="true">' + items.slice(0, 6).map(function (t) { return '<i style="background:' + ST[t.s].color + '"></i>'; }).join('') + '</span>' : '') + (items.length > 4 ? '<button class="cal-more" data-act="filter-day" data-day="' + d + '">+' + (items.length - 4) + ' task khác</button>' : items.length ? '<button class="cal-more hide-desktop" data-act="filter-day" data-day="' + d + '" style="display:none">' + items.length + '</button>' : '') + '</div>';
     }
     var who = uniq(list.filter(function (t) { return t.d.length; }).map(function (t) { return t.p; }));
-    html += '</div><div class="legend cal-people"><span style="color:var(--ink-3)">Người phụ trách:</span>' + who.map(function (p) { return '<button class="cal-person" data-act="filter-person" data-person="' + esc(p) + '" aria-pressed="' + (S.f.person === p) + '" title="Chỉ xem việc của ' + esc(p) + '"><i style="background:' + personColor(p) + '"></i>' + esc(p) + '</button>'; }).join('') + '</div><div class="legend">' + STATUSES.map(function (s) { return '<span><i class="sw" style="background:' + ST[s].color + '"></i> ' + stL(s) + '</span>'; }).join('') + '</div></div>';
+    html += '</div><div class="legend cal-people"><span style="color:var(--ink-3)">Người phụ trách:</span>' + who.map(function (p) { return '<button class="cal-person" data-act="filter-person" data-person="' + esc(p) + '" aria-pressed="' + (S.f.person === p) + '" title="Chỉ xem việc của ' + esc(p) + '">' + avatar(p, 'xxs') + esc(p) + '</button>'; }).join('') + '</div><div class="legend">' + STATUSES.map(function (s) { return '<span><i class="sw" style="background:' + ST[s].color + '"></i> ' + stL(s) + '</span>'; }).join('') + '</div></div>';
     if (S.f.day) {
       var dl = filtered(k);
       html += '<div class="card" style="margin-top:16px;padding:0;overflow:hidden"><div class="group-head"><b>Ngày ' + S.f.day + '/' + parseKey(k).m + '</b><span class="cnt">' + dl.length + ' task</span></div>' + dl.map(function (t) { return taskRow(t, k, ro); }).join('') + '</div>';
