@@ -335,7 +335,7 @@ test('ĐẦU RA cancel row lowers an over-counted quantity', () => {
 
 test('ĐẦU RA status: "Chờ đăng" is waiting, not done', () => {
   const g = [['Tháng (MM/YYYY)', 'Ngày', 'Người', 'Thương hiệu', 'Loại', 'Nội dung', 'Link', 'Trạng thái', 'Ghi chú'],
-    ['11/2026', '', 'Minh Thư', 'Tân Phú Sơn', 'SEO', 'Viết bài', '', 'Chờ đăng', 'chờ Ngân sửa'], ['11/2026', '', 'Minh Thư', '', 'Video', 'Quay', '', 'Đang chờ (pending)', ''], ['11/2026', '', 'Minh Thư', '', 'Video', 'Dựng', '', 'Đã đăng', '']];
-  assert.deepEqual(P.parseConfig('outputs', g, { year: 2026 }).map(o => o.task.s), ['wait', 'wait', 'done']);
+    ['11/2026', '', 'Minh Thư', 'Tân Phú Sơn', 'SEO', 'Viết bài', '', 'Chờ đăng', 'chờ Ngân sửa'], ['11/2026', '', 'Minh Thư', '', 'Video', 'Quay', '', 'Đang chờ (pending)', ''], ['11/2026', '', 'Minh Thư', '', 'Video', 'Dựng', '', 'Đã đăng', ''], ['11/2026', '', 'Minh Thư', '', 'SEO', 'Map', '', 'Chưa xong', '']];
+  assert.deepEqual(P.parseConfig('outputs', g, { year: 2026 }).map(o => o.task.s), ['wait', 'wait', 'done', 'todo']);
 });
 
