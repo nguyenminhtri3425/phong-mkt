@@ -42,7 +42,8 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 
 - Tab "BẢNG GIÁ - Sản phẩm" là bảng giá bán lẻ team tự cập nhật. Lấy từ file "BẢNG GIÁ BÁN LẺ.xlsx" trong thư mục Drive "HÌNH ẢNH SẢN PHẨM + BẢNG GIÁ" (đã chép sang ngày 10/12/2026). Từ nay sửa giá ở tab này, không ở file Excel.
 - Cột "Hình ảnh" là link file ảnh trên Drive. Dashboard lấy ảnh qua đường thumbnail, nên thư mục ảnh phải để chế độ "Bất kỳ ai có đường liên kết".
-- Ảnh và bảng giá **chỉ hiện ở trang Thương hiệu**: dải ảnh sản phẩm ở đầu thẻ từng thương hiệu và mục "Bảng giá sản phẩm" bên dưới.
+- Ảnh và bảng giá **chỉ hiện ở trang Thương hiệu**: ảnh bìa thẻ thương hiệu và mục "Bảng giá sản phẩm" bên dưới.
+- Ảnh bìa thẻ thương hiệu = **1 sản phẩm đại diện**: sản phẩm có ghi "đại diện" ở cột Ghi chú; không có thì lấy sản phẩm có hình đầu tiên của thương hiệu đó. Thương hiệu chưa có hình thì dùng bìa màu thương hiệu kèm tên.
 - Bản demo public chỉ dùng tên và giá giả, không có ảnh thật, không có giá thật.
 - Ảnh ghép khác tên file, chủ dự án đã xác nhận đúng: PROPOLIS SOLUTION = file "pH BALANCING SERUM"; AYA CREAM PEEL SET = file "Peel Vi Tảo"; HYDRA-15 SOOTHING TONER 1000ml = file "HYDRA15 TONER".
 - Bảng thứ 2 của RadieuX+ (file Excel ghi nhầm "HÀNG BÔI THOA") là nhóm **Filler & tiêm**. "Radibella Premium lim Liquid" = **Film Liquid**.

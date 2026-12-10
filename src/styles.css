@@ -634,11 +634,16 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 
 /* ---------- Thẻ thương hiệu: ảnh sản phẩm làm nền ---------- */
 .bcard.has-bg { padding-top: 0; }
-.bcard-bg { position: relative; display: flex; height: 112px; margin: 0 -18px; overflow: hidden; pointer-events: none;
-  background: color-mix(in srgb, var(--bc) 14%, var(--card-2)); }
-.bcard-bg img { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; object-position: center 35%; }
-.bcard-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, var(--card) 100%); }
+.bcard-bg { position: relative; height: 156px; margin: 0 -18px; overflow: hidden; pointer-events: none; background: color-mix(in srgb, var(--bc) 14%, var(--card-2)); }
+.bcard-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; transition: transform .6s ease; }
+.bcard.has-bg:hover .bcard-bg img { transform: scale(1.04); }
+.bcard-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, color-mix(in srgb, var(--card) 70%, transparent) 80%, var(--card) 100%); }
+.bcard-bg > span { position: absolute; inset: 0; display: grid; place-items: center; padding: 0 12px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 30px; font-weight: 500; color: var(--bc); opacity: .35; }
+.bcard-bg img { position: relative; }
+.bcard-bg.ph { background: radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--bc) 30%, transparent) 0%, transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--bc) 10%, var(--card-2)), color-mix(in srgb, var(--bc) 22%, var(--card-2))); }
 .bcard.has-bg .bcard-band { z-index: 1; }
+.bcard.has-bg .bcard-head { position: relative; margin-top: -34px; align-items: flex-end; }
+.bcard.has-bg .bcard-head .bmark { min-width: 44px; height: 44px; border: 3px solid var(--card); border-radius: 14px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
 
 /* ---------- Bảng giá ---------- */
 .price-card .toolbar input { min-width: min(320px, 100%); }
@@ -661,3 +666,8 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .ptile-body em { margin-top: auto; padding-top: 6px; font-style: normal; font-weight: 700; font-size: 14px; color: var(--brand); font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .price-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
 .ptile-body em.nop { color: var(--ink-3); font-weight: 500; font-size: 12.5px; }
+.bcard-head > div { min-width: 0; flex: 1; }
+.bcard-head > div > b, .bcard-head > div > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bcard-head { gap: 10px; }
+.bcard-head .pc { flex: none; font-size: 16px; }
+.bcard-head > div > b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; }

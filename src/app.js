@@ -1022,9 +1022,12 @@
       var pc = countBy(l, function (t) { return t.p; }), tc = countBy(l, workType);
       var topT = Object.keys(tc).sort(function (a, x) { return tc[x] - tc[a]; }).slice(0, 3);
       var recent = l.filter(function (t) { return t.s !== 'cancel'; }).slice(0, 3);
-      var pics = (prices[b.id] || []).filter(function (p) { return p.img; }).slice(0, 3);
-      var bg = pics.length ? '<div class="bcard-bg" aria-hidden="true">' + pics.map(function (p) { return prodImg(p.img, 240); }).join('') + '</div>' : '';
-      return '<div class="card bcard' + (pics.length ? ' has-bg' : '') + '" style="--bc:' + b.color + '"><div class="bcard-band"></div>' + bg + '<div class="bcard-head"><span class="bmark">' + esc(b.short) + '</span><div><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span></div><span class="pc">' + c.pct + '%</span></div>' +
+      // Nền thẻ = 1 sản phẩm đại diện: sản phẩm có ghi "đại diện" ở cột Ghi chú, không có thì lấy sản phẩm có hình đầu tiên.
+      var pics = (prices[b.id] || []).filter(function (p) { return p.img; });
+      var rep = pics.filter(function (p) { return /đại diện/i.test(p.note || ''); })[0] || pics[0];
+      // Chưa có hình thì dùng bìa màu thương hiệu, để các thẻ thẳng hàng.
+      var bg = '<div class="bcard-bg' + (rep ? '' : ' ph') + '" aria-hidden="true"><span>' + esc(b.id === 'chung' ? 'HomieSkin' : b.name) + '</span>' + (rep ? prodImg(rep.img, 700) : '') + '</div>';
+      return '<div class="card bcard has-bg" style="--bc:' + b.color + '"><div class="bcard-band"></div>' + bg + '<div class="bcard-head"' + (rep ? ' title="Nền: ' + esc(rep.name) + '"' : '') + '><span class="bmark">' + esc(b.short) + '</span><div><b>' + esc(b.name) + '</b><span>' + esc(b.desc) + '</span></div><span class="pc">' + c.pct + '%</span></div>' +
         '<div class="bar stack">' + STATUSES.map(function (s) { return c[s] ? '<i style="width:' + (c[s] / c.total * 100) + '%;background:' + ST[s].color + '" title="' + esc(stL(s)) + ': ' + c[s] + '"></i>' : ''; }).join('') + '</div>' +
         '<div class="pcard-nums"><div><b>' + c.total + '</b><span>Task</span></div><div><b>' + c.done + '</b><span>Xong</span></div><div><b style="color:' + (c.late ? 'var(--st-cancel)' : 'inherit') + '">' + c.late + '</b><span>Trễ</span></div></div>' +
         '<div class="bcard-ppl">' + Object.keys(pc).sort(function (a, x) { return pc[x] - pc[a]; }).map(function (p) { return '<span title="' + esc(p) + '">' + avatar(p, 'xs') + esc(shortName(p)) + ' · ' + pc[p] + '</span>'; }).join('') + '</div>' +
