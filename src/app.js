@@ -1204,6 +1204,8 @@
     if (prjOf(t)) meta.push(prjPill(t));
     if (isOpen(t) && waitOf(t)) meta.push(waitPill(t));
     if (late) meta.push('<span class="pill late">Trễ hạn</span>');
+    if (t.chk === 'missing') meta.push('<span class="pill chk" title="Việc này có ở tab ĐẦU RA nhưng chưa có trong tab tháng: nhắc người phụ trách bổ sung báo cáo">Chưa có trong báo cáo tháng</span>');
+    else if (t.chk === 'diff') meta.push('<span class="pill chk" title="Số lượng trong tab tháng khác với số bài đối chiếu ở tab ĐẦU RA">Tab tháng ghi ' + (t.qSheet || t.q) + ', đối chiếu ' + (t.outs ? t.outs.length : 0) + '</span>');
     if (t.outs && t.outs.length) {
       var nl = t.outs.filter(function (x) { return x.link; });
       meta.push('<span class="pill out" title="Bài ghi ở tab ĐẦU RA">' + t.outs.length + (t.q ? '/' + t.q : '') + ' bài đã ghi</span>' + nl.slice(0, 6).map(function (x, i) { return ' <a href="' + esc(x.link) + '" target="_blank" rel="noopener" title="' + esc(x.t) + '">' + (i + 1) + ' ↗</a>'; }).join(''));

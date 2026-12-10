@@ -323,6 +323,7 @@ test('ĐẦU RA rows attach to month tasks without double counting', () => {
   assert.equal(by('c').outs.length, 1);
   assert.equal(by('d').outs.length, 2); assert.equal(by('d').s, 'done');
   assert.deepEqual(r.slice(4).map(t => t.t), ['Video UV Shield Tone Up', 'SEO 3']);
+  assert.equal(r[4].chk, 'missing'); assert.equal(by('d').chk, undefined);
 });
 
 test('ĐẦU RA cancel row lowers an over-counted quantity', () => {
@@ -330,7 +331,7 @@ test('ĐẦU RA cancel row lowers an over-counted quantity', () => {
   const t = { id: 'f', p: 'Ngọc Ngân', c: 'Facebook & Social', t: 'Viết bài đăng facebook', bs: 'Tân Phú Sơn', q: 3, d: [], s: 'todo', src: 'Sheet Tháng 11 · dòng 133' };
   const o = (x, s) => ({ id: 'o' + x, p: 'Ngọc Ngân', c: 'Facebook', t: 'Bài fanpage Tân Phú Sơn ' + x, bs: 'Tân Phú Sơn', d: [], s, src: 'ĐẦU RA' });
   const r = O.attachOutputs([t], [o('20/11', 'done'), o('27/11', 'done'), o('thứ 3', 'cancel')]);
-  assert.equal(r.length, 1); assert.equal(r[0].q, 2); assert.equal(r[0].qSheet, 3); assert.equal(r[0].outs.length, 2); assert.equal(r[0].s, 'done');
+  assert.equal(r.length, 1); assert.equal(r[0].q, 2); assert.equal(r[0].qSheet, 3); assert.equal(r[0].outs.length, 2); assert.equal(r[0].s, 'done'); assert.equal(r[0].chk, 'diff');
 });
 
 test('ĐẦU RA status: "Chờ đăng" is waiting, not done', () => {

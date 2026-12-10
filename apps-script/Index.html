@@ -598,6 +598,7 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .hist-m summary span { font-size: 12px; color: var(--ink-3); }
 .waiting { margin-bottom: 16px; border-left: 4px solid var(--st-wait); }
 .pill.out { background: var(--tint-green); color: light-dark(#13804a, #5fd394); }
+.pill.chk { background: var(--tint-yellow); color: light-dark(#8a5a00, #f3c86b); }
 
 </style>
 </head>
@@ -859,6 +860,11 @@ window.MKT_CONFIG = Object.assign({
       if (!t.outs.length || t.s !== 'todo') return;
       var n = function (st) { return t.outs.filter(function (x) { return x.s === st; }).length; }, done = n('done');
       t.s = done >= (t.q || 1) ? 'done' : (done || n('doing')) ? 'doing' : n('wait') ? 'wait' : n('review') ? 'review' : t.s;
+    });
+    extra.forEach(function (o) { o.chk = 'missing'; });
+    list.forEach(function (t) {
+      if (!t.outs || !t.q) return;
+      if (t.qSheet || t.outs.length < t.q) t.chk = 'diff';
     });
     return list.concat(extra);
   }
@@ -2075,6 +2081,8 @@ window.MKT_CONFIG = Object.assign({
     if (prjOf(t)) meta.push(prjPill(t));
     if (isOpen(t) && waitOf(t)) meta.push(waitPill(t));
     if (late) meta.push('<span class="pill late">Trễ hạn</span>');
+    if (t.chk === 'missing') meta.push('<span class="pill chk" title="Việc này có ở tab ĐẦU RA nhưng chưa có trong tab tháng: nhắc người phụ trách bổ sung báo cáo">Chưa có trong báo cáo tháng</span>');
+    else if (t.chk === 'diff') meta.push('<span class="pill chk" title="Số lượng trong tab tháng khác với số bài đối chiếu ở tab ĐẦU RA">Tab tháng ghi ' + (t.qSheet || t.q) + ', đối chiếu ' + (t.outs ? t.outs.length : 0) + '</span>');
     if (t.outs && t.outs.length) {
       var nl = t.outs.filter(function (x) { return x.link; });
       meta.push('<span class="pill out" title="Bài ghi ở tab ĐẦU RA">' + t.outs.length + (t.q ? '/' + t.q : '') + ' bài đã ghi</span>' + nl.slice(0, 6).map(function (x, i) { return ' <a href="' + esc(x.link) + '" target="_blank" rel="noopener" title="' + esc(x.t) + '">' + (i + 1) + ' ↗</a>'; }).join(''));

@@ -282,6 +282,7 @@ function mergeFromSheet_(list, parsed) {
     ['c', 'q', 'link', 'note', 'outs'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
     if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && (cur.src.indexOf('Sheet') === 0 || /^(tab\s*)?đ[ầa]u\s*ra/i.test(cur.src))) { cur.d = p.d; changed = true; }
     if (cur.s === 'todo' && p.s !== 'todo') { cur.s = p.s; changed = true; }
+    ['chk', 'qSheet'].forEach(function (f) { if ((p[f] || '') !== (cur[f] || '')) { if (p[f]) cur[f] = p[f]; else delete cur[f]; changed = true; } });
     if ((p.bs || '') !== (cur.bs || '')) { if (p.bs) cur.bs = p.bs; else delete cur.bs; changed = true; }
     if (MktOps.redetect(cur)) changed = true; // cột "Thương hiệu" hoặc từ khóa mới; bỏ qua task đã chọn tay
     if (cur.row !== p.row) { cur.row = p.row; cur.src = p.src; changed = true; }

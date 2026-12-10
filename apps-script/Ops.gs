@@ -234,6 +234,11 @@
       var n = function (st) { return t.outs.filter(function (x) { return x.s === st; }).length; }, done = n('done');
       t.s = done >= (t.q || 1) ? 'done' : (done || n('doing')) ? 'doing' : n('wait') ? 'wait' : n('review') ? 'review' : t.s;
     });
+    extra.forEach(function (o) { o.chk = 'missing'; });
+    list.forEach(function (t) {
+      if (!t.outs || !t.q) return;
+      if (t.qSheet || t.outs.length < t.q) t.chk = 'diff';
+    });
     return list.concat(extra);
   }
   var api = { attachOutputs: attachOutputs, setBrands: setBrands, brandFromName: brandFromName, redetect: redetect, BRANDS: BRANDS, TYPES: TYPES, detectBrand: detectBrand, workType: workType, normCat: normCat, normTask: normTask, migrateState: migrateState, migrateRef: migrateRef, applyOps: applyOpsLocal, STATUSES: STATUSES };

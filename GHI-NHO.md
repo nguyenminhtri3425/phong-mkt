@@ -1,0 +1,37 @@
+# Nhật ký ghi nhớ
+
+Quy tắc và quyết định đã thống nhất với chủ dự án. Ai sửa dashboard hoặc Google Sheet (kể cả Claude) đọc file này trước.
+Repo để public: không ghi link bài, số liệu hay thông tin nội bộ vào đây.
+
+## Quy tắc cố định
+
+1. **Không đụng vào các tab tháng ("Tháng N").** Team tự điền báo cáo của mình. Không sửa, không điền hộ, không sửa tiêu đề, kể cả khi thấy sai hay trống. Chỗ sai thì nhắn chủ dự án để nhắc người phụ trách.
+2. **Thông tin chủ dự án gửi thêm chỉ ghi vào tab riêng** ("ĐẦU RA - …", "CẤU HÌNH - …", "HƯỚNG DẪN DASHBOARD").
+3. **Cái nào không khớp thì hỏi lại chủ dự án**, không tự đoán rồi ghi vào. Gom câu hỏi theo từng người, đánh số để dễ trả lời.
+4. Không đưa dữ liệu thật vào repo hay bản demo công khai: `data/snapshot.json` nằm trong .gitignore, demo dùng dữ liệu giả.
+5. Không đưa khóa API hay thông tin đăng nhập vào code front-end hoặc repo.
+
+## Cơ chế kiểm tra (đối chiếu)
+
+Hai nguồn độc lập:
+
+- **Tab tháng:** báo cáo team tự điền.
+- **Tab "ĐẦU RA":** bản đối chiếu, ghi từ thông tin chủ dự án gửi.
+
+Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs`):
+
+- Mỗi dòng ĐẦU RA được gắn vào việc tương ứng trong tab tháng, nên không đếm một bài hai lần.
+  - Việc có Số lượng: khớp theo người + loại việc + thương hiệu.
+  - Việc không có Số lượng: còn phải trùng ít nhất một từ quan trọng trong tên việc.
+- Nhãn vàng **"Chưa có trong báo cáo tháng"**: dòng ĐẦU RA không khớp việc nào. Nhắc người phụ trách bổ sung vào tab tháng.
+- Nhãn vàng **"Tab tháng ghi X, đối chiếu Y"**: số lượng hai bên lệch nhau. Có dòng "Hủy" ở ĐẦU RA thì Y đã trừ bài ghi dư, nhưng nhãn vẫn hiện để biết tab tháng chưa sửa.
+- Trạng thái ở ĐẦU RA: "Đã đăng/Đã xong" = xong; "Chờ…/Đang chờ/pending" = đang chờ; "Chưa…" = chưa làm; "Đang làm" = đang làm; "Hủy" = trừ bớt số lượng.
+- Tab tháng mà để trống thì việc chỉ có ở ĐẦU RA vẫn hiện, kèm nhãn "Chưa có trong báo cáo tháng". Đó là dấu hiệu để nhắc team điền, không phải để mình điền hộ.
+
+## Quyết định đã chốt
+
+- Bài người A viết, người B sửa rồi đăng: **tính cho người viết khi bài đã đăng**. Trước đó để "Chờ đăng". Phần sửa bài của B ghi thành việc riêng, loại "Biên tập", không cộng vào chỉ tiêu bài viết của B.
+- Việc kéo dài sang tháng sau: dòng tháng trước để "Đang làm", ghi chú "Chuyển tiếp sang tháng …". Dòng tháng sau ghi chú "Tiếp tục từ tháng …".
+- Bài kế hoạch chưa có ngày: đề xuất ngày dự kiến để làm lịch, ghi chú "Ngày dự kiến, … xác nhận".
+- KPI tháng: loại việc không có trong kế hoạch thì **để trống**, không đặt chỉ tiêu.
+- Viết tắt hay gặp: HS = HomieSkin (công ty); TPS = Tân Phú Sơn; GCB = giấy công bố (làm với agency pháp lý); BS = bác sĩ (chương trình bác sĩ review sản phẩm); SRM = sữa rửa mặt.

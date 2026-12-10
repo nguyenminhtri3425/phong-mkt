@@ -584,3 +584,4 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .hist-m summary span { font-size: 12px; color: var(--ink-3); }
 .waiting { margin-bottom: 16px; border-left: 4px solid var(--st-wait); }
 .pill.out { background: var(--tint-green); color: light-dark(#13804a, #5fd394); }
+.pill.chk { background: var(--tint-yellow); color: light-dark(#8a5a00, #f3c86b); }
