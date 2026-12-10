@@ -99,6 +99,7 @@ Tab `HƯỚNG DẪN DASHBOARD` trong Sheet tóm tắt cách điền. Các tab c�
 | `CẤU HÌNH - Thành viên` | Trưởng nhóm | Tên (giống cột A các tab tháng), vị trí, mô tả, còn làm việc (Có/Không), 5 nhãn trạng thái riêng, đầu ra theo dõi (nhóm cách nhau bằng dấu phẩy, gộp loại việc bằng `+`), mẫu quy trình hay dùng |
 | `CẤU HÌNH - Thương hiệu` | Trưởng nhóm | Mã, tên, viết tắt, mô tả, màu hex, từ khóa nhận diện. Từ khóa **bổ sung** cho quy tắc có sẵn. Luôn có `chung` |
 | `CẤU HÌNH - Quy trình` | Cả team | Mẫu checklist khi tạo việc mới: mã, tên, hạng mục, các bước cách nhau bằng `→` |
+| `ĐẦU RA - …` | Từng người | Bài đã đăng (SEO, Facebook, video) kèm link, hoặc việc phát sinh: tháng, ngày, người, thương hiệu, loại, nội dung, link, trạng thái, ghi chú. Mỗi dòng thành một task trong đúng tháng (không phải sửa tab tháng); có link mà trống trạng thái = đã đăng; ghi chú có “quan trọng” = ưu tiên cao |
 | `CẤU HÌNH - KPI tháng` | Trưởng nhóm, đầu tháng | Tháng (`12/2026`), nhân viên, loại việc (trống = tổng), thương hiệu, mục tiêu. Hiện thành “Mục tiêu tháng · %” trên thẻ đầu ra |
 
 Trong tab tháng có thể thêm cột tiêu đề `Thương hiệu` ngay sau `Số lượng` (trước các cột ngày). Ô có giá trị thì dùng giá trị đó, ô trống thì tự nhận diện theo từ khóa. Thương hiệu chọn tay trên dashboard không bị đồng bộ ghi đè.

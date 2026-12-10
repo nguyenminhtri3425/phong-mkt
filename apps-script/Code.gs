@@ -119,13 +119,14 @@ function apiSync_() {
       // Đọc hết: tab "Tháng N" mới xuất hiện trên sheet tự thành tháng làm việc
       Object.keys(tabs).forEach(function (k) {
         if (state.months[k]) return;
-        state.months[k] = SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks.map(MktOps.normTask);
+        state.months[k] = sheetTasks_(k, tabs[k]).map(MktOps.normTask);
         report.months.push(k); report.added += state.months[k].length;
       });
     }
     Object.keys(state.months).forEach(function (k) {
-      if (!tabs[k] || report.months.indexOf(k) >= 0) return;
-      var parsed = SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks;
+      if (report.months.indexOf(k) >= 0) return;
+      var parsed = sheetTasks_(k, tabs[k]);
+      if (!tabs[k] && !parsed.length) return;
       var r = mergeFromSheet_(state.months[k], parsed);
       report.added += r.added; report.updated += r.updated;
     });
@@ -198,7 +199,7 @@ function refMonths_(state) {
     all = {};
     var tabs = monthTabs_();
     Object.keys(tabs).forEach(function (k) {
-      try { all[k] = SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks; }
+      try { all[k] = sheetTasks_(k, tabs[k]); }
       catch (e) { console.warn(k + ': ' + e); }
     });
     var str = JSON.stringify(all), put = {}, cnt = Math.ceil(str.length / 90000);
@@ -215,12 +216,12 @@ function extras_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get(EXTRA_KEY);
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* đọc lại */ } }
-  var out = { kpiYear: [], commission: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
+  var out = { kpiYear: [], commission: [], outputs: [], config: { people: [], brands: [], workflows: [], kpi: [] } };
   ss_().getSheets().forEach(function (sh) {
     var name = sh.getName();
-    var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name);
-    var isKpi = !isCfg && /kpi/i.test(name), isCom = !isCfg && /hoa\s*h[ồo]ng/i.test(name);
-    if (!isKpi && !isCom && !isCfg) return;
+    var isCfg = /^c[ấa]u\s*h[ìi]nh/i.test(name), isOut = /^đ[ầa]u\s*ra/i.test(name);
+    var isKpi = !isCfg && !isOut && /kpi/i.test(name), isCom = !isCfg && !isOut && /hoa\s*h[ồo]ng/i.test(name);
+    if (!isKpi && !isCom && !isCfg && !isOut) return;
     try {
       var vals = sh.getRange(1, 1, Math.max(1, sh.getLastRow()), Math.max(1, sh.getLastColumn())).getDisplayValues();
       if (isCfg) {
@@ -228,6 +229,7 @@ function extras_() {
         if (kind) out.config[kind] = out.config[kind].concat(SheetParser.parseConfig(kind, vals, { year: year_() }));
         return;
       }
+      if (isOut) { out.outputs = out.outputs.concat(SheetParser.parseConfig('outputs', vals, { year: year_() }).map(function (o) { o.task.src = name + ' · dòng ' + o.task.id.split('-o').pop(); return o; })); return; }
       if (isKpi) { var blocks = SheetParser.parseKpiYear(vals); if (blocks.length) out.kpiYear.push({ sheet: name, blocks: blocks }); }
       if (isCom) out.commission = out.commission.concat(SheetParser.parseCommission(vals).map(function (r) { r.sheet = name; return r; }));
     } catch (e) { console.warn(name + ': ' + e); }
@@ -241,6 +243,13 @@ function applyConfig_() {
   try { var b = extras_().config.brands; if (b && b.length) MktOps.setBrands(b); } catch (e) { console.warn('config: ' + e); }
 }
 
+/** Task của một tháng = tab "Tháng N" + các dòng của tab "ĐẦU RA - …" thuộc tháng đó (team không phải sửa tab tháng). */
+function sheetTasks_(k, tab) {
+  var list = tab ? SheetParser.parseMonthSheet(gridFromSheet_(tab), { year: year_() }).tasks : [];
+  try { extras_().outputs.forEach(function (o) { if (o.m === k) list.push(JSON.parse(JSON.stringify(o.task))); }); } catch (e) { console.warn('đầu ra: ' + e); }
+  return list;
+}
+
 /** Lần chạy đầu: lấy các tháng làm việc từ sheet. */
 function initState_() {
   var tabs = monthTabs_();
@@ -248,7 +257,7 @@ function initState_() {
   if (!keys.length) keys = Object.keys(tabs).sort(); // đọc hết mọi tab tháng
   var state = { v: 3, months: {}, kpi: {}, ver: 1, syncedAt: nowText_() };
   keys.forEach(function (k) {
-    state.months[k] = tabs[k] ? SheetParser.parseMonthSheet(gridFromSheet_(tabs[k]), { year: year_() }).tasks.map(MktOps.normTask) : [];
+    state.months[k] = sheetTasks_(k, tabs[k]).map(MktOps.normTask);
   });
   saveState_(state);
   return state;
@@ -268,7 +277,7 @@ function mergeFromSheet_(list, parsed) {
     if (!cur) { list.push(MktOps.normTask(p)); added++; return; }
     var changed = false;
     ['c', 'q', 'link', 'note'].forEach(function (f) { if (p[f] != null && p[f] !== '' && JSON.stringify(cur[f]) !== JSON.stringify(p[f])) { cur[f] = p[f]; changed = true; } });
-    if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && cur.src.indexOf('Sheet') === 0) { cur.d = p.d; changed = true; }
+    if (p.d.length && JSON.stringify(cur.d) !== JSON.stringify(p.d) && cur.src && (cur.src.indexOf('Sheet') === 0 || /^(tab\s*)?đ[ầa]u\s*ra/i.test(cur.src))) { cur.d = p.d; changed = true; }
     if (cur.s === 'todo' && p.s !== 'todo') { cur.s = p.s; changed = true; }
     if ((p.bs || '') !== (cur.bs || '')) { if (p.bs) cur.bs = p.bs; else delete cur.bs; changed = true; }
     if (MktOps.redetect(cur)) changed = true; // cột "Thương hiệu" hoặc từ khóa mới; bỏ qua task đã chọn tay

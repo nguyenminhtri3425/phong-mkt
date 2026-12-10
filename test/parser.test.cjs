@@ -290,3 +290,23 @@ test('cột "Thương hiệu" trong tab tháng và từ khóa từ CẤU HÌNH -
   }
   assert.equal(O.detectBrand('SRM DR+LAB'), 'drlab', 'khôi phục quy tắc mặc định');
 });
+
+test('tab ĐẦU RA: mỗi dòng thành task đúng tháng, không cần sửa tab tháng', () => {
+  const rows = P.parseConfig('outputs', [
+    ['Bài đã đăng và việc thêm.'], [],
+    ['Tháng (MM/YYYY)', 'Ngày', 'Người', 'Thương hiệu', 'Loại', 'Nội dung', 'Link', 'Trạng thái', 'Ghi chú'],
+    ['11/2026', '', 'Người A', 'Tân Phú Sơn', 'SEO', 'Bài A', 'https://example.com/a', 'Đã đăng'],
+    ['11/2026', '20/11', 'Người A', 'HomieSkin', 'Facebook', '', 'https://example.com/b'],
+    ['', '8/12', 'Người A', 'Synergie', 'Facebook', 'Video B', '', 'Đã đăng', 'Chưa có link'],
+    ['12/2026', '', 'Người A', '', 'Quà tặng', 'Việc C', '', 'Chưa cập nhật', 'Việc quan trọng tháng 12'],
+    ['12/2026', '', '', '', 'SEO', 'không có người', '', '']
+  ], { year: 2026 });
+  assert.equal(rows.length, 4);
+  assert.deepEqual(rows.map(r => [r.m, r.task.s, r.task.d]), [['2026-11', 'done', []], ['2026-11', 'done', [20]], ['2026-12', 'done', [8]], ['2026-12', 'todo', []]]);
+  assert.equal(rows[0].task.id, '2026-11-o4');
+  assert.equal(rows[1].task.t, 'Facebook HomieSkin 20/11', 'thiếu nội dung → tự đặt tên');
+  assert.equal(rows[3].task.pr, 'high');
+  const ts = rows.map(r => O.normTask(r.task));
+  assert.deepEqual(ts.map(t => t.b), ['tps', 'chung', 'synergie', 'chung']);
+  assert.deepEqual(ts.map(t => O.workType(t)).slice(0, 3), ['seo', 'social', 'social']);
+});

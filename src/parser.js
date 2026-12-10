@@ -326,7 +326,7 @@
     for (r = h + 1; r < grid.length; r++) {
       var o = {}, any = false;
       keys.forEach(function (k) { o[k] = col[k] == null ? '' : sv(grid, r, col[k]); if (o[k]) any = true; });
-      if (any && !/^(vd|ví dụ)\b/i.test(o[keys[0]])) out.push(o);
+      if (any && !/^(vd|ví dụ)\b/i.test(o[keys[0]])) { o._r = r + 1; out.push(o); }
     }
     return out;
   }
@@ -361,6 +361,22 @@
     if (kind === 'kpi') return readTable(grid, { month: /^tháng/, person: /^(nhân viên|tên|người)/, type: /^loại/, brand: /^thương hiệu/, target: /^mục tiêu|^kpi|^chỉ tiêu/ })
       .map(function (o) { return { m: monthKey(o.month, opts.year), p: o.person, type: o.type, brand: o.brand, target: num(o.target) }; })
       .filter(function (o) { return o.m && o.p && o.target != null; });
+    if (kind === 'outputs') return readTable(grid, {
+      month: /^tháng/, date: /^ngày/, person: /^(người|nhân viên)/, brand: /^thương hiệu/, type: /^loại/,
+      title: /^(nội dung|tên|tiêu đề)/, link: /^link/, status: /^trạng thái/, note: /^ghi chú/
+    }).map(function (o) {
+      var day = parseDayCell(o.date), m = monthKey(o.month, opts.year) || (day ? (opts.year || 2026) + '-' + ('0' + day.m).slice(-2) : null);
+      if (!m || !o.person) return null;
+      var st = String(o.status || '').toLowerCase();
+      var s = /hủy|huỷ/.test(st) ? 'cancel' : /đã|xong|done|đăng|^up/.test(st) ? 'done' : /chờ|delay|hoãn/.test(st) ? 'wait' : /duyệt/.test(st) ? 'review' : /đang/.test(st) ? 'doing' : st ? 'todo' : (o.link ? 'done' : 'todo');
+      var t = { id: m + '-o' + o._r, p: o.person, c: o.type || 'Khác', t: o.title || ((o.type || 'Việc') + (o.brand ? ' ' + o.brand : '') + (o.date ? ' ' + o.date : '')),
+        q: null, d: day && +m.slice(5) === day.m ? [day.d] : [], s: s, link: /^https?:\/\//i.test(o.link || '') ? o.link : null, rec: false,
+        src: 'Tab ĐẦU RA · dòng ' + o._r, inf: false, row: null };
+      if (o.brand) t.bs = o.brand;
+      if (o.note) t.note = o.note;
+      if (/quan trọng|gấp|ưu tiên/i.test((o.note || '') + ' ' + (o.status || ''))) t.pr = 'high';
+      return { m: m, task: t };
+    }).filter(Boolean);
     return [];
   }
 
