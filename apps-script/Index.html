@@ -854,8 +854,8 @@ window.MKT_CONFIG = Object.assign({
     });
     list.forEach(function (t) {
       if (!t.outs || t.s !== 'todo') return;
-      var done = t.outs.filter(function (x) { return x.s === 'done'; }).length;
-      t.s = done >= (t.q || 1) ? 'done' : done ? 'doing' : t.s;
+      var n = function (st) { return t.outs.filter(function (x) { return x.s === st; }).length; }, done = n('done');
+      t.s = done >= (t.q || 1) ? 'done' : (done || n('doing')) ? 'doing' : n('wait') ? 'wait' : n('review') ? 'review' : t.s;
     });
     return list.concat(extra);
   }
