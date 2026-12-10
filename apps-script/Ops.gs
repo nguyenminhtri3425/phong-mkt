@@ -11,7 +11,7 @@
   var BRANDS = [
     { id: 'tps', name: 'Tân Phú Sơn', short: 'TPS', desc: 'Thương hiệu cá · website', color: '#1a8fd0' },
     { id: 'radieux', name: 'Radieux', short: 'RDX', desc: 'Mỹ phẩm', color: '#e14b80' },
-    { id: 'drlab', name: 'Dr Lab', short: 'DRL', desc: 'Mỹ phẩm', color: '#6a4ce2' },
+    { id: 'drlab', name: 'Dr+ Lab', short: 'DRL', desc: 'Mỹ phẩm', color: '#6a4ce2' },
     { id: 'synergie', name: 'Synergie', short: 'SYN', desc: 'Mỹ phẩm', color: '#b9852a' },
     { id: 'chung', name: 'Chung / nội bộ', short: 'HS', desc: 'Việc chung của công ty', color: '#8a93a6' }
   ];

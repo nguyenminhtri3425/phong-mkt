@@ -316,6 +316,18 @@ tbody tr.click { cursor: pointer; } tbody tr.click:hover td { background: var(--
 .cal-num { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink-2); border: 0; background: none; padding: 0 2px; }
 .cal-num span { color: var(--ink-3); font-weight: 500; }
 .cal-chip { font-size: 11px; padding: 3px 6px; border-radius: 6px; background: var(--card-2); border-left: 3px solid var(--c, var(--st-todo)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: grab; border-top: 0; border-right: 0; border-bottom: 0; text-align: left; width: 100%; }
+.cal-chip { display: flex; flex-direction: column; gap: 1px; white-space: normal; padding: 3px 6px 4px; }
+.cal-who { align-self: flex-start; font-size: 10px; font-weight: 700; color: #fff; background: var(--pc); border-radius: 4px; padding: 0 5px; line-height: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-who i { display: none; }
+.cal-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; width: 100%; }
+.cal-dots { display: none; gap: 3px; flex-wrap: wrap; padding: 0 2px; }
+.cal-dots i { width: 7px; height: 7px; border-radius: 50%; }
+.cal-people { margin-top: 12px; }
+.legend .cal-person { border: 1px solid var(--line); padding: 3px 10px 3px 6px; color: var(--ink); }
+.legend .cal-person[aria-pressed="false"] { opacity: 1; }
+.cal-person { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 3px 10px 3px 6px; font-size: 12px; color: var(--ink-2); cursor: pointer; }
+.cal-person i { width: 10px; height: 10px; border-radius: 50%; }
+.cal-person[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--ink); font-weight: 600; }
 .cal-chip.dragging { opacity: .4; }
 .cal-more { font-size: 11px; color: var(--brand); border: 0; background: none; text-align: left; padding: 0 4px; font-weight: 600; }
 
@@ -501,6 +513,8 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
   .cal { gap: 3px; }
   .cal-day { min-height: 64px; padding: 4px; border-radius: 8px; }
   .cal-chip { display: none; }
+  .cal-dots { display: flex; }
+  .cal-num span, .cal-day .cal-more { display: none !important; }
   .cal-more { font-size: 10px; padding: 0; }
   .logo-m { display: flex !important; }
   .show-sm { display: inline-flex; }

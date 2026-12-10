@@ -36,4 +36,5 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Bài kế hoạch chưa có ngày: đề xuất ngày dự kiến để làm lịch, ghi chú "Ngày dự kiến, … xác nhận".
 - Video/bài **up lại** nội dung cũ: không tính là bài mới. Ở ĐẦU RA ghi loại "Đăng lại" kèm ghi chú "không tính vào …".
 - KPI tháng: loại việc không có trong kế hoạch thì **để trống**, không đặt chỉ tiêu.
+- Tên thương hiệu viết đúng: **Dr+ Lab** (không phải "Dr Lab").
 - Viết tắt hay gặp: HS = HomieSkin (công ty); TPS = Tân Phú Sơn; GCB = giấy công bố (làm với agency pháp lý); BS = bác sĩ (chương trình bác sĩ review sản phẩm); SRM = sữa rửa mặt.
