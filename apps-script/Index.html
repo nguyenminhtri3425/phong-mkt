@@ -865,7 +865,7 @@ window.MKT_CONFIG = Object.assign({
       used[best.id] = (used[best.id] || 0) + 1;
       best.outs = (best.outs || []).concat([{ t: o.t, link: o.link || null, d: o.d || [], s: o.s, src: o.src, note: o.note || null }]);
       if (!best.link && o.link) best.link = o.link;
-      if (!best.bs && o.bs && cache[best.id].b === 'chung' && on.b !== 'chung') best.bs = o.bs;
+      if ((best.q || 1) === 1 && !best.bs && o.bs && cache[best.id].b === 'chung' && on.b !== 'chung') best.bs = o.bs;
     });
     list.forEach(function (t) {
       if (!t.outs) return;
