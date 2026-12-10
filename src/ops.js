@@ -178,22 +178,45 @@
   }
 
 
+  var STOP = ' va la lam cho cua cac len gui toan bo san pham mot nhung voi thang tuan the tu tren gi ', WEAK = ' video shopee tiktok seo facebook bai fanpage ';
+  function words(x) {
+    return String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd')
+      .replace(/shoppe/g, 'shopee').replace(/hieu qua/g, 'hieuqua').replace(/tien do/g, 'tiendo').replace(/sua rua mat|cleanser|foam/g, 'srm').replace(/\b(up|post)\b/g, 'dang')
+      .split(/[^a-z0-9]+/).filter(function (w) { return w.length > 1 && !/^\d+$/.test(w) && STOP.indexOf(' ' + w + ' ') < 0; });
+  }
+  function overlap(a, b, weakOk) {
+    var strong = 0, sc = 0;
+    a.forEach(function (w) {
+      var hit = b.some(function (v) { return v === w || (w.length >= 5 && v.length >= 5 && (w.indexOf(v) === 0 || v.indexOf(w) === 0)); });
+      if (!hit) return;
+      if (WEAK.indexOf(' ' + w + ' ') >= 0) sc += 0.5; else { sc += 1; strong++; }
+    });
+    return strong || (weakOk && sc >= 1) ? sc : 0;
+  }
   /**
-   * Gộp các dòng tab "ĐẦU RA" vào việc đã có trong tab tháng (cùng người, cùng loại việc, thương hiệu khớp hoặc "chung",
-   * còn chỗ theo Số lượng) để không đếm một bài hai lần. Dòng không khớp việc nào thì thành việc mới.
+   * Gộp các dòng tab "ĐẦU RA" vào việc đã có trong tab tháng để không đếm trùng.
+   * Việc có Số lượng (vd "Viết bài SEO" ×2): khớp cùng người + loại việc + thương hiệu (hoặc "chung"), tối đa theo Số lượng.
+   * Việc không có Số lượng: cần thêm ít nhất một từ quan trọng trùng tên việc. Không khớp thì thành việc mới.
    */
   function attachOutputs(list, outs) {
-    var used = {}, extra = [];
+    var used = {}, extra = [], cache = {};
     var norm = function (x) { return normTask(JSON.parse(JSON.stringify(x))); };
-    var cache = {};
     (outs || []).forEach(function (o) {
-      var on = norm(o), ty = workType(on), best = null, score = 0;
+      var on = norm(o), ty = workType(on), ow = words(o.t), best = null, score = 0;
       list.forEach(function (t) {
         if (t.p !== o.p || String(t.src || '').indexOf('Sheet') !== 0) return;
         var tn = cache[t.id] || (cache[t.id] = norm(t));
-        if (workType(tn) !== ty || (used[t.id] || 0) >= (t.q || 1)) return;
-        var sc = tn.b === on.b ? 2 : (tn.b === 'chung' || on.b === 'chung') ? 1 : 0;
-        if (sc && t.q) sc += 0.5;
+        var br = tn.b === on.b ? 1 : (tn.b === 'chung' || on.b === 'chung') ? 0.5 : -1;
+        if (br < 0) return;
+        var sameType = workType(tn) === ty, sc;
+        if (t.q) {
+          if (!sameType || (used[t.id] || 0) >= t.q) return;
+          sc = 3 + br + overlap(ow, words(t.t));
+        } else {
+          var ov = overlap(ow, words(t.t), sameType);
+          if (!ov) return;
+          sc = ov + br + (sameType ? 0.5 : 0);
+        }
         if (sc > score) { score = sc; best = t; }
       });
       if (!best) { extra.push(o); return; }

@@ -310,3 +310,17 @@ test('tab ĐẦU RA: mỗi dòng thành task đúng tháng, không cần sửa t
   assert.deepEqual(ts.map(t => t.b), ['tps', 'chung', 'synergie', 'chung']);
   assert.deepEqual(ts.map(t => O.workType(t)).slice(0, 3), ['seo', 'social', 'social']);
 });
+
+test('ĐẦU RA rows attach to month tasks without double counting', () => {
+  const O = require('../src/ops.js');
+  const S = (id, c, t, q) => ({ id, p: 'Minh Thư', c, t, q: q || null, d: [], s: 'todo', src: 'Sheet Tháng 11 · dòng ' + id });
+  const list = [S('a', 'Khác', 'Phát quà'), S('b', 'Khác', 'Check bao bì KCM'), S('c', 'Video', 'Dựng video Super voulum'), S('d', 'SEO & Website', 'Viết bài SEO', 2)];
+  const o = (t, c, bs) => ({ id: 'o' + t, p: 'Minh Thư', c, t, bs, d: [], s: 'done', src: 'ĐẦU RA' });
+  const r = O.attachOutputs(list, [o('Check bao bì sản phẩm KCM', 'Khác'), o('Video Supervolum Serum', 'Video'), o('Video UV Shield Tone Up', 'Video'), o('SEO 1', 'SEO'), o('SEO 2', 'SEO'), o('SEO 3', 'SEO')]);
+  const by = id => r.find(t => t.id === id);
+  assert.equal(by('a').outs, undefined);
+  assert.equal(by('b').outs.length, 1); assert.equal(by('b').s, 'done');
+  assert.equal(by('c').outs.length, 1);
+  assert.equal(by('d').outs.length, 2); assert.equal(by('d').s, 'done');
+  assert.deepEqual(r.slice(4).map(t => t.t), ['Video UV Shield Tone Up', 'SEO 3']);
+});
