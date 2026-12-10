@@ -853,7 +853,10 @@ window.MKT_CONFIG = Object.assign({
       if (!best.bs && o.bs && cache[best.id].b === 'chung' && on.b !== 'chung') best.bs = o.bs;
     });
     list.forEach(function (t) {
-      if (!t.outs || t.s !== 'todo') return;
+      if (!t.outs) return;
+      var cut = t.outs.filter(function (x) { return x.s === 'cancel'; }).length;
+      if (cut && t.q) { t.qSheet = t.q; t.q = Math.max(1, t.q - cut); t.outs = t.outs.filter(function (x) { return x.s !== 'cancel'; }); }
+      if (!t.outs.length || t.s !== 'todo') return;
       var n = function (st) { return t.outs.filter(function (x) { return x.s === st; }).length; }, done = n('done');
       t.s = done >= (t.q || 1) ? 'done' : (done || n('doing')) ? 'doing' : n('wait') ? 'wait' : n('review') ? 'review' : t.s;
     });
