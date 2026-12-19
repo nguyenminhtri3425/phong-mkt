@@ -788,6 +788,26 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 @media (prefers-reduced-motion: reduce) { .cf-rec i { animation: none; } .cframe, .cframe:hover { transition: none; } }
 @media (max-width: 720px) { .cframe { width: 104px; transform: rotate(-2deg); } }
 
+/* ---------- Banner "Tiêu điểm năm" trong không gian từng người ---------- */
+.spot { position: relative; margin: -4px 0 16px; padding: 18px 20px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 16%, var(--card)), var(--card) 45%, color-mix(in srgb, var(--brand) 10%, var(--card)));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 6px 22px rgba(80, 30, 50, .08); }
+.spot::before { content: "✦"; position: absolute; right: 18px; top: -18px; font-size: 120px; line-height: 1; color: var(--gold); opacity: .12; pointer-events: none; }
+.spot-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.spot-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--gold) 75%, var(--ink, #222)); }
+.spot-head h3 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 600; font-style: italic; }
+.spot-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.spot-item { position: relative; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--card) 80%, transparent); border: 1px solid var(--line); min-width: 0; }
+.spot-item img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; float: right; margin-left: 8px; border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent); }
+.spot-val { font-family: var(--serif); font-size: 28px; font-weight: 700; line-height: 1.05; color: var(--brand); }
+.spot-val small { font-family: inherit; font-size: 13px; font-weight: 600; margin-left: 4px; color: var(--ink-2); }
+.spot-item b { display: block; margin-top: 4px; font-weight: 650; }
+.spot-item p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.spot.empty { border-style: dashed; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.spot.empty .spot-head { margin: 0; }
+.spot.empty p { margin: 0; flex: 1 1 280px; color: var(--ink-2); font-size: 13px; }
+@media (max-width: 720px) { .spot { padding: 14px; } .spot-items { grid-template-columns: 1fr 1fr; } .spot-val { font-size: 23px; } }
+
 </style>
 </head>
 <body>
@@ -2028,6 +2048,23 @@ window.MKT_CONFIG = Object.assign({
       '<i class="cf-bar"><b></b><b></b><b></b></i><span class="cf-rec"><i></i>REC</span><i class="cf-c tl"></i><i class="cf-c tr"></i><i class="cf-c bl"></i><i class="cf-c br"></i>' +
       '<figcaption>@' + esc(shortName(p).toLowerCase()) + '</figcaption></div></figure>';
   }
+  /** Banner "Tiêu điểm năm" của từng người: đọc tab "TIÊU ĐIỂM - Năm" (Người, Năm, Tiêu đề, Nội dung, Con số, Đơn vị, Ảnh). */
+  function spotlightBanner(p, k) {
+    var all = (S.extra && S.extra.highlights) || [], y = parseKey(k).y;
+    var mine = all.filter(function (h) { return h.p === p; });
+    var years = mine.map(function (h) { return h.y; }).filter(Boolean);
+    if (mine.length && !mine.some(function (h) { return h.y === y; }) && years.length) y = Math.max.apply(null, years);
+    var items = mine.filter(function (h) { return !h.y || h.y === y; });
+    var url = CFG.SHEET_URL + (all.length && all[0].gid != null ? '#gid=' + all[0].gid : '');
+    var head = '<div class="spot-head"><span class="spot-eyebrow">✦ Tiêu điểm năm ' + y + '</span><h3>Dấu ấn của ' + esc(shortName(p)) + '</h3></div>';
+    if (!items.length) return '<section class="spot empty">' + head + '<p>Chưa có nội dung. Thêm thành tích nổi bật trong năm ở tab <b>“TIÊU ĐIỂM - Năm”</b> trên Sheet (mỗi dòng 1 điểm nhấn).</p><a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener">Thêm tiêu điểm ↗</a></section>';
+    return '<section class="spot">' + head + '<div class="spot-items">' + items.slice(0, 6).map(function (h) {
+      var u = imgSrc(h.img, 200);
+      return '<article class="spot-item">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+        (h.value ? '<div class="spot-val">' + esc(h.value) + (h.unit ? '<small>' + esc(h.unit) + '</small>' : '') + '</div>' : '') +
+        (h.title ? '<b>' + esc(h.title) + '</b>' : '') + (h.text ? '<p>' + esc(h.text) + '</p>' : '') + '</article>';
+    }).join('') + '</div></section>';
+  }
   function viewWorkspace(p) {
     var k = S.month, r = ROLES[p], ro = !isWorking(k);
     var list = filtered(k, ['status']), c = stats(list, k);
@@ -2060,7 +2097,7 @@ window.MKT_CONFIG = Object.assign({
       return '<li><span class="ic" style="background:' + s2.color + '22;color:' + s2.color + '">' + icon(a.to === 'done' ? 'tick' : 'bolt') + '</span><div style="min-width:0"><div class="tt">' + esc(a.t.t) + '</div><div class="ss">' + esc(a.txt) + '</div></div><div class="tm">' + esc(a.when) + '</div></li>';
     }).join('');
     var feedCard = '<div class="card"><div class="card-head"><div><h2>Cập nhật gần đây</h2><p>Lịch sử trạng thái của ' + esc(shortName(p)) + '</p></div></div>' + (feed ? '<ul class="feed">' + feed + '</ul>' : '<div class="empty">Chưa có cập nhật trong tháng.</div>') + '</div>';
-    return hero + tiles + waitingCard(p) + dailyCard(p, k) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
+    return hero + spotlightBanner(p, k) + tiles + waitingCard(p) + dailyCard(p, k) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
       '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>' + historyCard(k);
   }
 

@@ -87,6 +87,14 @@ const demo = {
       { m: '2026-12', p: 'Minh Thư', ch: 'Shopee', n: 3, amount: 4100000 },
       { m: '2026-12', p: 'Ngọc Ngân', ch: 'Fanpage', n: 2, amount: 5330000 }
     ],
+    // Giống tab "TIÊU ĐIỂM - Năm" (nội dung minh họa; nội dung thật nằm trên Sheet). Hoàng để trống để thấy ô nhắc.
+    highlights: [
+      ['Ngọc Ngân', 'Bài SEO lên top', '12', 'bài', 'Bài viết website lọt top 10 Google cho từ khóa sản phẩm chính (demo).'],
+      ['Ngọc Ngân', 'Fanpage tăng tương tác', '+38%', '', 'Tương tác trung bình mỗi bài so với năm trước (demo).'],
+      ['Ngọc Ngân', 'Chiến dịch quà Tết', 'Dẫn dắt', '', 'Lên ý tưởng và nội dung cho bộ quà tri ân khách hàng (demo).'],
+      ['Minh Thư', 'Phiên livestream', '48', 'phiên', 'Host livestream đều đặn mỗi tuần trên sàn (demo).'],
+      ['Minh Thư', 'Chương trình bác sĩ', '15', 'bác sĩ', 'Kết nối bác sĩ trải nghiệm và review sản phẩm (demo).']
+    ].map(([p, title, value, unit, text], i) => ({ p, y: 2026, title, text, value, unit, img: null, r: i + 4 })),
     // Giống tab "BẢNG GIÁ - Sản phẩm" (tên và giá giả, không có ảnh thật)
     prices: [
       ['Radieux', 'Hàng bôi thoa', 'Serum cấp ẩm (demo)', '30ml', 990000], ['Radieux', 'Hàng bôi thoa', 'Kem dưỡng trắng (demo)', '50ml', 690000],

@@ -392,3 +392,14 @@ test('ĐẦU RA: tên thương hiệu (Tân Phú Sơn) không lấn át nội du
   assert.deepEqual(outs('c'), ['Cập nhật thông tin và in Catalogue']);
   assert.deepEqual(outs('d'), []);
 });
+
+test('TIÊU ĐIỂM - Năm: mỗi dòng một điểm nhấn của từng người', () => {
+  const g = [['TIÊU ĐIỂM NĂM'], ['hướng dẫn'], ['Người', 'Năm', 'Tiêu đề', 'Nội dung', 'Con số', 'Đơn vị', 'Ảnh (link Drive)'],
+    ['Ngọc Ngân', '2026', 'Bài SEO lên top', 'Top 10 Google', '12', 'bài', ''],
+    ['Minh Thư', '', 'Livestream', '', '48', 'phiên', 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWxYz012345/view'],
+    ['Sỹ Hoàng', '2026', '', '', '', '', '']];
+  const r = P.parseConfig('highlights', g, { year: 2026 });
+  assert.equal(r.length, 2);
+  assert.deepEqual(r.map(h => [h.p, h.y, h.value, h.unit]), [['Ngọc Ngân', 2026, '12', 'bài'], ['Minh Thư', 2026, '48', 'phiên']]);
+  assert.equal(r[1].img.id, '1AbCdEfGhIjKlMnOpQrStUvWxYz012345');
+});

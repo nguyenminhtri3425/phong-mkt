@@ -947,6 +947,23 @@
       '<i class="cf-bar"><b></b><b></b><b></b></i><span class="cf-rec"><i></i>REC</span><i class="cf-c tl"></i><i class="cf-c tr"></i><i class="cf-c bl"></i><i class="cf-c br"></i>' +
       '<figcaption>@' + esc(shortName(p).toLowerCase()) + '</figcaption></div></figure>';
   }
+  /** Banner "Tiêu điểm năm" của từng người: đọc tab "TIÊU ĐIỂM - Năm" (Người, Năm, Tiêu đề, Nội dung, Con số, Đơn vị, Ảnh). */
+  function spotlightBanner(p, k) {
+    var all = (S.extra && S.extra.highlights) || [], y = parseKey(k).y;
+    var mine = all.filter(function (h) { return h.p === p; });
+    var years = mine.map(function (h) { return h.y; }).filter(Boolean);
+    if (mine.length && !mine.some(function (h) { return h.y === y; }) && years.length) y = Math.max.apply(null, years);
+    var items = mine.filter(function (h) { return !h.y || h.y === y; });
+    var url = CFG.SHEET_URL + (all.length && all[0].gid != null ? '#gid=' + all[0].gid : '');
+    var head = '<div class="spot-head"><span class="spot-eyebrow">✦ Tiêu điểm năm ' + y + '</span><h3>Dấu ấn của ' + esc(shortName(p)) + '</h3></div>';
+    if (!items.length) return '<section class="spot empty">' + head + '<p>Chưa có nội dung. Thêm thành tích nổi bật trong năm ở tab <b>“TIÊU ĐIỂM - Năm”</b> trên Sheet (mỗi dòng 1 điểm nhấn).</p><a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener">Thêm tiêu điểm ↗</a></section>';
+    return '<section class="spot">' + head + '<div class="spot-items">' + items.slice(0, 6).map(function (h) {
+      var u = imgSrc(h.img, 200);
+      return '<article class="spot-item">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+        (h.value ? '<div class="spot-val">' + esc(h.value) + (h.unit ? '<small>' + esc(h.unit) + '</small>' : '') + '</div>' : '') +
+        (h.title ? '<b>' + esc(h.title) + '</b>' : '') + (h.text ? '<p>' + esc(h.text) + '</p>' : '') + '</article>';
+    }).join('') + '</div></section>';
+  }
   function viewWorkspace(p) {
     var k = S.month, r = ROLES[p], ro = !isWorking(k);
     var list = filtered(k, ['status']), c = stats(list, k);
@@ -979,7 +996,7 @@
       return '<li><span class="ic" style="background:' + s2.color + '22;color:' + s2.color + '">' + icon(a.to === 'done' ? 'tick' : 'bolt') + '</span><div style="min-width:0"><div class="tt">' + esc(a.t.t) + '</div><div class="ss">' + esc(a.txt) + '</div></div><div class="tm">' + esc(a.when) + '</div></li>';
     }).join('');
     var feedCard = '<div class="card"><div class="card-head"><div><h2>Cập nhật gần đây</h2><p>Lịch sử trạng thái của ' + esc(shortName(p)) + '</p></div></div>' + (feed ? '<ul class="feed">' + feed + '</ul>' : '<div class="empty">Chưa có cập nhật trong tháng.</div>') + '</div>';
-    return hero + tiles + waitingCard(p) + dailyCard(p, k) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
+    return hero + spotlightBanner(p, k) + tiles + waitingCard(p) + dailyCard(p, k) + '<div class="grid row-2">' + focusCard + kpiYearCard(p) + '</div>' + '<div class="grid" style="margin-bottom:16px">' + daily + '</div>' +
       '<div class="grid row-3">' + brandSplitCard(k, 'Việc theo thương hiệu') + typeCard(k, 'Loại công việc') + feedCard + '</div>' + historyCard(k);
   }
 

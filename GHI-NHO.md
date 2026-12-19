@@ -52,6 +52,7 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 
 ## Giao diện
 
+- **Banner “Tiêu điểm năm”** (ngay dưới khung tên trong không gian từng người): đọc tab “TIÊU ĐIỂM - Năm” (Người, Năm, Tiêu đề, Nội dung, Con số, Đơn vị, Ảnh). Mỗi dòng 1 điểm nhấn, tối đa 6. Năm của tháng đang xem; không có thì lấy năm gần nhất có dữ liệu. Chưa có dòng nào → ô nhắc điền. Nội dung thật do chủ dự án gửi sau (19/12/2026).
 - **Ảnh thành viên** (khung đầu trong không gian của từng người): cột L “Ảnh đại diện (link Drive)” ở tab CẤU HÌNH - Thành viên. Ảnh hiện trong khung dọc 9:16 kiểu reel/story (viền gradient hồng–vàng, REC, góc ngắm). File ảnh phải chia sẻ “Bất kỳ ai có đường liên kết: Người xem”, nếu không thì hiện lại icon. Ảnh thật chỉ nằm trên Sheet/Drive, **không đưa vào repo hay bản demo** (demo dùng hình minh họa). Ngân đã có ảnh; Hoàng và Thư gửi sau.
 - Lịch nội dung: **màu ô việc = màu trạng thái** (chưa viết, đang viết, chờ duyệt, chờ sửa, đã đăng, hủy; chữ theo nhãn riêng của từng người). **Màu người chỉ dùng cho icon của người đó** (Hoàng clapper, Thư micro, Ngân bút). Trên mobile mỗi chấm là 1 việc, màu theo trạng thái.
 

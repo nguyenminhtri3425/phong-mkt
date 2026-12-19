@@ -389,6 +389,13 @@
       if (!m || !o.person || (n == null && a == null)) return null;
       return { m: m, p: o.person, ch: o.channel || 'Khác', n: n, amount: a, note: o.note || '', r: o._r };
     }).filter(Boolean);
+    if (kind === 'highlights') return readTable(grid, {
+      person: /^(người|nhân viên|thành viên|tên)/, year: /^năm/, title: /^tiêu đề|^tiêu điểm|^thành tích/, text: /^nội dung|^mô tả|^chi tiết/,
+      value: /^(con số|số liệu|kết quả|số)/, unit: /^(nhãn số|đơn vị)/, img: /^(ảnh|hình)/
+    }).filter(function (o) { return o.person && (o.title || o.text || o.value); }).map(function (o) {
+      var y = parseInt(String(o.year || '').replace(/\D/g, ''), 10);
+      return { p: o.person, y: y > 2000 ? y : (opts.year || null), title: o.title || '', text: o.text || '', value: o.value || '', unit: o.unit || '', img: imageRef(o.img), r: o._r };
+    });
     if (kind === 'prices') return readTable(grid, {
       brand: /^thương hiệu/, line: /^dòng|^nhóm/, name: /^(tên sản phẩm|sản phẩm|tên)/, size: /^dung tích|^quy cách|^size/,
       price: /^giá/, img: /^(hình|ảnh|link hình|link ảnh)/, note: /^ghi chú/, upd: /^(ngày )?cập nhật/

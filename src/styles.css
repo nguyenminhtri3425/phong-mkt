@@ -711,3 +711,23 @@ table.heat td.num span { display: inline-block; min-width: 34px; padding: 3px 8p
 .hero.has-photo .hero-main { align-items: center; }
 @media (prefers-reduced-motion: reduce) { .cf-rec i { animation: none; } .cframe, .cframe:hover { transition: none; } }
 @media (max-width: 720px) { .cframe { width: 104px; transform: rotate(-2deg); } }
+
+/* ---------- Banner "Tiêu điểm năm" trong không gian từng người ---------- */
+.spot { position: relative; margin: -4px 0 16px; padding: 18px 20px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--gold) 16%, var(--card)), var(--card) 45%, color-mix(in srgb, var(--brand) 10%, var(--card)));
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent); box-shadow: 0 6px 22px rgba(80, 30, 50, .08); }
+.spot::before { content: "✦"; position: absolute; right: 18px; top: -18px; font-size: 120px; line-height: 1; color: var(--gold); opacity: .12; pointer-events: none; }
+.spot-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.spot-eyebrow { font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; color: color-mix(in srgb, var(--gold) 75%, var(--ink, #222)); }
+.spot-head h3 { margin: 0; font-family: var(--serif); font-size: 21px; font-weight: 600; font-style: italic; }
+.spot-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.spot-item { position: relative; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--card) 80%, transparent); border: 1px solid var(--line); min-width: 0; }
+.spot-item img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; float: right; margin-left: 8px; border: 2px solid color-mix(in srgb, var(--gold) 60%, transparent); }
+.spot-val { font-family: var(--serif); font-size: 28px; font-weight: 700; line-height: 1.05; color: var(--brand); }
+.spot-val small { font-family: inherit; font-size: 13px; font-weight: 600; margin-left: 4px; color: var(--ink-2); }
+.spot-item b { display: block; margin-top: 4px; font-weight: 650; }
+.spot-item p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.spot.empty { border-style: dashed; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.spot.empty .spot-head { margin: 0; }
+.spot.empty p { margin: 0; flex: 1 1 280px; color: var(--ink-2); font-size: 13px; }
+@media (max-width: 720px) { .spot { padding: 14px; } .spot-items { grid-template-columns: 1fr 1fr; } .spot-val { font-size: 23px; } }
