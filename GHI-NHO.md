@@ -75,3 +75,8 @@ Lúc đồng bộ, dashboard ghép hai nguồn với nhau (`MktOps.attachOutputs
 - Tên thương hiệu trong nội dung (Tân Phú Sơn, Dr+ Lab…) chỉ tính điểm yếu khi ghép, vì thương hiệu đã được so riêng. Trước đây “Ảnh sản phẩm cá Tân Phú Sơn” bị ghép nhầm vào “Ghé Tân Phú Sơn chụp ảnh phát quà” chỉ vì trùng chữ Tân Phú Sơn.
 - “Catalogue” được hiểu là “CAT”.
 - Hoàng tháng 11–12 (10/12/2026): việc tháng 11 có ngày đều Đã xong; việc tháng 12 là Kế hoạch theo ngày Hoàng báo.
+
+## Google Drive (folder HomieSkin có lối tắt tới Sheet)
+
+- `Ảnh team (dashboard)`: ảnh đại diện thành viên (Ngân đã có). Chia sẻ cả folder “Bất kỳ ai có đường liên kết: Người xem” thì mọi ảnh bỏ vào đều hiện được; dán link từng ảnh vào cột L tab CẤU HÌNH - Thành viên.
+- `Dashboard - Code Apps Script (backup)`: bản sao 4 file apps-script + appsscript.json + file ĐỌC TRƯỚC (22/12/2026). Bản gốc luôn là GitHub; sao lưu lại sau mỗi lần đổi code.
