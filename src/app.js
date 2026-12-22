@@ -943,7 +943,7 @@
   /** Ảnh đại diện trong khung kiểu content creator (cột "Ảnh đại diện" ở tab CẤU HÌNH - Thành viên). Ảnh lỗi thì hiện avatar. */
   function creatorFrame(p, r) {
     return '<figure class="cframe" aria-label="Ảnh ' + esc(p) + '"><div class="cframe-in">' + avatar(p, 'lg') +
-      '<img src="' + esc(imgSrc(r.photo, 600)) + '" alt="' + esc(p) + '" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' +
+      '<img src="' + esc(imgSrc(r.photo, 600)) + '" alt="' + esc(p) + '" referrerpolicy="no-referrer"' + imgErr(r.photo, 600) + '>' +
       '<i class="cf-bar"><b></b><b></b><b></b></i><span class="cf-rec"><i></i>REC</span><i class="cf-c tl"></i><i class="cf-c tr"></i><i class="cf-c bl"></i><i class="cf-c br"></i>' +
       '<figcaption>@' + esc(shortName(p).toLowerCase()) + '</figcaption></div></figure>';
   }
@@ -959,7 +959,7 @@
     if (!items.length) return '<section class="spot empty">' + head + '<p>Chưa có nội dung. Thêm thành tích nổi bật trong năm ở tab <b>“TIÊU ĐIỂM - Năm”</b> trên Sheet (mỗi dòng 1 điểm nhấn).</p><a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener">Thêm tiêu điểm ↗</a></section>';
     return '<section class="spot">' + head + '<div class="spot-items">' + items.slice(0, 6).map(function (h) {
       var u = imgSrc(h.img, 200);
-      return '<article class="spot-item">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
+      return '<article class="spot-item">' + (u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer"' + imgErr(h.img, 200) + '>' : '') +
         (h.value ? '<div class="spot-val">' + esc(h.value) + (h.unit ? '<small>' + esc(h.unit) + '</small>' : '') + '</div>' : '') +
         (h.title ? '<b>' + esc(h.title) + '</b>' : '') + (h.text ? '<p>' + esc(h.text) + '</p>' : '') + '</article>';
     }).join('') + '</div></section>';
@@ -1001,9 +1001,14 @@
   }
 
   /* ---------- Bảng giá (tab "BẢNG GIÁ - …" trên Sheet; chỉ hiện ở trang Thương hiệu) ---------- */
+  /** Ảnh Drive: thử link thumbnail trước, lỗi thì thử link googleusercontent, lỗi nữa thì ẩn (hiện nền/icon dự phòng). */
+  function imgErr(ref, w) {
+    var alt = ref && ref.id ? 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(ref.id) + '=w' + (w || 400) : '';
+    return ' onerror="' + (alt ? 'if(!this.dataset.f){this.dataset.f=1;this.src=\'' + alt + '\';return;}' : '') + 'this.style.display=\'none\'"';
+  }
   function imgSrc(ref, w) { return !ref ? '' : ref.id ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(ref.id) + '&sz=w' + (w || 400) : ref.url || ''; }
   /** Ảnh lỗi (file chưa chia sẻ, link sai) thì ẩn đi, chỉ còn nền màu thương hiệu. */
-  function prodImg(ref, w) { var u = imgSrc(ref, w); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : ''; }
+  function prodImg(ref, w) { var u = imgSrc(ref, w); return u ? '<img src="' + esc(u) + '" alt="" loading="lazy" referrerpolicy="no-referrer"' + imgErr(ref, w) + '>' : ''; }
   function pricesBy() {
     var out = {};
     ((S.extra && S.extra.prices) || []).forEach(function (p) { var b = OPS.brandFromName(p.b) || 'chung'; (out[b] = out[b] || []).push(p); });
